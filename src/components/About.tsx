@@ -7,9 +7,10 @@ import Reveal from "./Reveal";
 import { DeskArt } from "./illustrations";
 
 export default function About() {
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.85", "end 0.45"] });
+  // fully lit once the paragraph is centred on screen
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.9", "center 0.5"] });
   const words = profile.about.split(" ");
   const sealRotate = useTransform(scrollYProgress, [0, 1], [-30, 20]);
 
@@ -32,8 +33,8 @@ export default function About() {
           </div>
         </Reveal>
 
-        <div ref={ref}>
-          <p className="font-display text-[clamp(1.9rem,3.6vw,3.4rem)] leading-[1.15] tracking-[-0.01em]">
+        <div>
+          <p ref={ref} className="font-display text-[clamp(1.9rem,3.6vw,3.4rem)] leading-[1.15] tracking-[-0.01em]">
             {words.map((w, i) => (
               <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} reduce={!!reduce}>
                 {w}
