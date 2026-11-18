@@ -65,7 +65,8 @@ const darker = (v: string, pct = 22) => `color-mix(in oklab, var(${v}), black ${
 
 function Scene({ children }: { children: React.ReactNode }) {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
+    // overflow visible: the sun glow extends past the viewBox and must not be clipped into a hard edge
+    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full overflow-visible" aria-hidden>
       {children}
     </svg>
   );
@@ -174,7 +175,7 @@ export function MidRange() {
       <Pine x={1112} y={732} s={0.8} fill={pine} />
       <Pine x={1220} y={718} s={0.9} fill={pine} />
       <Pine x={860} y={690} s={0.75} fill={pine} />
-      <Pine x={300} y={716} s={0.8} fill={pine} />
+      <Pine x={740} y={706} s={0.8} fill={pine} />
     </Scene>
   );
 }
@@ -191,7 +192,7 @@ export function HillLayer() {
       <Torii x={1310} y={808} s={0.95} />
       <Pine x={940} y={790} s={1.1} fill={pine} />
       <Pine x={985} y={796} s={0.85} fill={pine} />
-      <Pine x={560} y={812} s={0.9} fill={pine} />
+      <Pine x={700} y={806} s={0.9} fill={pine} />
     </Scene>
   );
 }

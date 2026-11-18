@@ -192,6 +192,20 @@ export default function Hero() {
           className="relative z-10 mx-auto flex h-full max-w-7xl flex-col px-4 pt-28 sm:px-8 md:justify-center md:pb-[16vh] md:pt-24"
           style={{ y: textY, opacity: textOpacity, filter: textBlur }}
         >
+          {/* soft paper glow behind the copy so it stays legible over the scenery */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -z-10 hidden md:block"
+            style={{
+              left: "-30%",
+              top: "-5%",
+              width: "115%",
+              height: "120%",
+              // closest-side keeps the glow fully transparent at the box edges (no visible border)
+              background:
+                "radial-gradient(closest-side at 50% 58%, color-mix(in oklab, var(--paper) 80%, transparent) 0%, color-mix(in oklab, var(--paper) 50%, transparent) 45%, transparent 100%)",
+            }}
+          />
           <motion.p
             className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted max-sm:text-[10px]"
             initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -221,7 +235,8 @@ export default function Hero() {
           </h1>
 
           <motion.p
-            className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg"
+            className="mt-6 max-w-lg text-base leading-relaxed text-ink/80 sm:text-lg"
+            style={{ textShadow: "0 0 14px var(--paper), 0 0 4px var(--paper), 0 0 1px var(--paper)" }}
             initial={reduce ? false : { opacity: 0, y: 16 }}
             animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.9, delay: 1.1, ease }}
