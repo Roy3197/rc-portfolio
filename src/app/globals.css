@@ -1,38 +1,62 @@
 @import "tailwindcss";
 
-/* ---------- Tokens: washi paper (light) / sumi ink (dark) ---------- */
+/* ---------- Tokens ----------
+   Defaults match the top of the page (dawn in light mode, moonlit night in
+   dark mode). <TimeOfDay> then rewrites them from the scroll position. */
 :root {
-  --paper: #f3eee4;
-  --paper-2: #ebe4d6;
-  --card: #fbf8f1;
-  --ink: #17140f;
-  --muted: #6d6458;
+  --paper: rgb(245 233 225);
+  --paper-2: rgb(239 223 212);
+  --card: rgb(252 246 241);
+  --sky: rgb(243 198 180);
+  --ink: rgb(23 20 15);
+  --muted: rgb(109 100 88);
   --line: rgb(23 20 15 / 0.12);
-  --shu: #d4402a; /* vermilion seal red */
-  --shu-soft: rgb(212 64 42 / 0.12);
-  --grain-opacity: 0.06;
-  --cloud: #fbf8f1;
+  --shu: rgb(212 64 42);
+  --sun: rgb(228 85 58);
+  --cloud: rgb(253 247 242);
   --cloud-line: rgb(23 20 15 / 0.38);
-  --snow: #f3eee4;
-  --mist: rgb(243 238 228 / 0.82);
+  --snow: rgb(251 243 238);
+  --mist: rgb(250 236 228 / 0.8);
+  --l-far: rgb(230 208 207);
+  --l-fuji: rgb(199 173 187);
+  --l-mid: rgb(185 182 164);
+  --l-hill: rgb(151 165 141);
+  --l-near: rgb(114 138 110);
+  --l-wave: rgb(93 113 134);
+  --wave-line: rgb(239 226 216);
+  --edge: rgb(255 255 255 / 0.45);
+  --layer-shadow: rgb(90 52 40 / 0.24);
+  --night: 0;
+  --grain-opacity: 0.06;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --paper: #0f0e0c;
-    --paper-2: #16140f;
-    --card: #1a1814;
-    --ink: #ede6da;
-    --muted: #9b9183;
+    --paper: rgb(19 18 27);
+    --paper-2: rgb(26 24 35);
+    --card: rgb(28 28 39);
+    --sky: rgb(31 27 56);
+    --ink: rgb(237 230 218);
+    --muted: rgb(163 154 140);
     --line: rgb(237 230 218 / 0.12);
-    --shu: #ff5b3d;
-    --shu-soft: rgb(255 91 61 / 0.14);
-    --grain-opacity: 0.08;
-    --cloud: #4a443c; /* moonlit, clearly lighter than the night sky */
+    --shu: rgb(255 91 61);
+    --sun: rgb(239 227 200);
+    --cloud: rgb(60 58 72);
     --cloud-line: rgb(237 230 218 / 0.5);
-    --snow: #8a8276;
-    --mist: rgb(110 102 92 / 0.45);
+    --snow: rgb(138 138 156);
+    --mist: rgb(90 92 115 / 0.4);
+    --l-far: rgb(37 39 60);
+    --l-fuji: rgb(32 34 55);
+    --l-mid: rgb(27 29 46);
+    --l-hill: rgb(23 25 40);
+    --l-near: rgb(19 21 34);
+    --l-wave: rgb(15 17 27);
+    --wave-line: rgb(44 47 69);
+    --edge: rgb(255 255 255 / 0.08);
+    --layer-shadow: rgb(0 0 0 / 0.5);
+    --night: 1;
+    --grain-opacity: 0.08;
     color-scheme: dark;
   }
 }
@@ -45,7 +69,6 @@
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-shu: var(--shu);
-  --color-shu-soft: var(--shu-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   --font-display: var(--font-display), "Times New Roman", serif;
@@ -61,8 +84,8 @@ body {
   overflow-x: clip;
 }
 
+/* body stays transparent so the fixed sky gradient (z -10) shows through */
 body {
-  background: var(--paper);
   color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -124,12 +147,122 @@ body {
   animation: ring-spin 40s linear infinite;
 }
 
+/* Fixed sky backdrop that follows the time of day */
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background: linear-gradient(to bottom, var(--sky) 0%, var(--paper) 70%);
+}
+
+/* Paper-cut layers: soft shadow cast onto the layer behind */
+.paper-layer > svg {
+  filter: drop-shadow(0 -5px 12px var(--layer-shadow));
+}
+
+/* ---------- Custom cursor ---------- */
+@media (pointer: fine) {
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+html[data-cursor-visible="true"] .cursor-dot,
+html[data-cursor-visible="true"] .cursor-ring {
+  opacity: 1;
+}
+.cursor-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--shu);
+}
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  transition: opacity 0.25s, background-color 0.25s, border-color 0.25s;
+}
+.cursor-ring[data-mode="link"] {
+  background: rgb(from var(--shu) r g b / 0.12);
+  border-color: var(--shu);
+}
+.cursor-ring[data-mode="label"] {
+  background: var(--shu);
+  border-color: var(--shu);
+}
+.cursor-label {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #fff;
+  will-change: transform;
+  white-space: nowrap;
+}
+[data-magnetic] {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ---------- Rising sky lanterns (footer) ---------- */
+@keyframes lantern-rise {
+  0% { transform: translateY(30%); opacity: 0; }
+  10% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateY(-118vh); opacity: 0; }
+}
+@keyframes lantern-sway {
+  from { transform: translateX(-10px) rotate(-4deg); }
+  to { transform: translateX(10px) rotate(4deg); }
+}
+.lanterns {
+  opacity: var(--night);
+}
+.lantern {
+  animation: lantern-rise linear infinite;
+}
+.lantern-sway {
+  position: relative;
+  animation: lantern-sway ease-in-out infinite alternate;
+}
+.lantern-glow {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  translate: -50% -50%;
+  border-radius: 999px;
+  background: radial-gradient(closest-side, rgb(255 190 110 / 0.55), rgb(255 140 60 / 0.15) 60%, transparent);
+  filter: blur(6px);
+}
+
+/* Failsafe: never leave the intro overlay up if scripts fail to run */
+@keyframes intro-failsafe {
+  to { opacity: 0; visibility: hidden; }
+}
+
 .text-stroke {
   -webkit-text-stroke: 1px var(--ink);
   color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .lantern,
+  .lantern-sway,
   .marquee-track,
   .cloud-drift > svg,
   .cloud-sway,

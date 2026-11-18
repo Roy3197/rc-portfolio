@@ -1,16 +1,123 @@
-import type { CSSProperties } from "react";
+"use client";
+
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import Image from "next/image";
 import type { Project } from "@/data/site";
 import { spotArt } from "./illustrations";
 
-// Stylized product mockups drawn with markup — swap for real screenshots later
-// by replacing the body of <Screen> with <Image src=... />.
+/**
+ * Exploded-view slices: regions of each screenshot (top/right/bottom/left
+ * insets in %) that lift off the page in 3D. Depth is scaled by the CSS
+ * variable --explode, which the projects gallery drives from scroll.
+ */
+const SLICES: Record<string, { inset: [number, number, number, number]; z: number }[]> = {
+  musubiflow: [
+    { inset: [0, 0, 91.6, 0], z: 95 },
+    { inset: [16.5, 22, 50.5, 22], z: 180 },
+    { inset: [65.5, 30.5, 27.3, 30.5], z: 247 },
+  ],
+  nanahachi: [
+    { inset: [0, 0, 92.3, 0], z: 95 },
+    { inset: [24.5, 52, 54.5, 7], z: 199 },
+    { inset: [14.3, 7.5, 9.3, 52], z: 133 },
+    { inset: [76.3, 36.3, 5.8, 49], z: 256 },
+  ],
+  "practice-nihongo": [
+    { inset: [0, 0, 93, 0], z: 95 },
+    { inset: [11.2, 23.5, 66.8, 23.5], z: 190 },
+    { inset: [45.6, 7.6, 30.2, 7.6], z: 152 },
+    { inset: [76.3, 7.6, 16.3, 7.6], z: 237 },
+  ],
+  presswyn: [
+    { inset: [0, 0, 93.5, 0], z: 95 },
+    { inset: [23.4, 50.4, 58.8, 11.4], z: 209 },
+    { inset: [22.6, 25.4, 45.7, 59.8], z: 152 },
+    { inset: [81.8, 11.8, 0, 12.4], z: 114 },
+  ],
+};
+
+/** Ripple + RGB split on hover, driven through the shared #ripple SVG filter. */
+function RippleBox({ children, className }: { children: ReactNode; className?: string }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const st = useRef({ energy: 0, raf: 0, lastX: 0, lastY: 0 });
+
+  function run() {
+    const s = st.current;
+    if (s.raf) return;
+    const disp = document.getElementById("ripple-disp");
+    const noise = document.getElementById("ripple-noise");
+    const r = document.getElementById("ripple-r");
+    const b = document.getElementById("ripple-b");
+    const el = boxRef.current;
+    if (!disp || !noise || !r || !b || !el) return;
+    el.style.filter = "url(#ripple)";
+    let t = 0;
+    const step = () => {
+      t += 1;
+      s.energy *= 0.94;
+      const e = s.energy;
+      disp.setAttribute("scale", (e * 34).toFixed(2));
+      noise.setAttribute("baseFrequency", `${(0.006 + Math.sin(t * 0.05) * 0.002).toFixed(4)} ${(0.018 + e * 0.02).toFixed(4)}`);
+      r.setAttribute("dx", (e * 7).toFixed(2));
+      b.setAttribute("dx", (-e * 7).toFixed(2));
+      if (e > 0.01) s.raf = requestAnimationFrame(step);
+      else {
+        s.raf = 0;
+        el.style.filter = "";
+        disp.setAttribute("scale", "0");
+      }
+    };
+    s.raf = requestAnimationFrame(step);
+  }
+
+  // Pointer events land on the surrounding link (3D content isn't hit-tested
+  // reliably), so listen there and apply the filter to this box only.
+  useEffect(() => {
+    const box = boxRef.current;
+    const host = box?.closest<HTMLElement>("[data-ripple-host]") ?? box;
+    if (!host) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const enter = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || reduce) return;
+      st.current.energy = 1;
+      st.current.lastX = e.clientX;
+      st.current.lastY = e.clientY;
+      run();
+    };
+    const move = (e: PointerEvent) => {
+      if (e.pointerType === "touch" || reduce) return;
+      const s = st.current;
+      const v = Math.hypot(e.clientX - s.lastX, e.clientY - s.lastY);
+      s.lastX = e.clientX;
+      s.lastY = e.clientY;
+      s.energy = Math.min(1, s.energy + v * 0.004);
+      run();
+    };
+    host.addEventListener("pointerenter", enter);
+    host.addEventListener("pointermove", move);
+    return () => {
+      host.removeEventListener("pointerenter", enter);
+      host.removeEventListener("pointermove", move);
+    };
+  });
+
+  return (
+    <div ref={boxRef} className={className}>
+      {children}
+    </div>
+  );
+}
 
 export default function ProjectVisual({ project }: { project: Project }) {
   const style = { "--accent": project.accent } as CSSProperties;
   const Art = spotArt[project.visual];
+  const slices = project.screenshot ? (SLICES[project.slug] ?? []) : [];
+
   return (
-    <div style={style} className="relative [transform-style:preserve-3d]">
+    <div
+      style={style}
+      className="relative [transform-style:preserve-3d] [--explode-now:max(var(--explode,0),var(--explode-hover,0))] group-hover/card:[--explode-hover:0.55]"
+    >
       <div className="overflow-hidden rounded-[20px] border border-line bg-card shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
         {/* browser chrome */}
         <div className="flex items-center gap-2 border-b border-line px-4 py-3">
@@ -21,20 +128,70 @@ export default function ProjectVisual({ project }: { project: Project }) {
             {project.domain}
           </span>
         </div>
-        <div className="relative aspect-[2160/1418] overflow-hidden">
+        <RippleBox className="relative aspect-[2160/1418] overflow-hidden">
           {project.screenshot ? (
-            <Image
-              src={project.screenshot}
-              alt={`${project.title} homepage`}
-              fill
-              sizes="(min-width: 1024px) 680px, 92vw"
-              className="object-cover object-top"
-            />
+            <>
+              <Image
+                src={project.screenshot}
+                alt={`${project.title} homepage`}
+                fill
+                sizes="(min-width: 1024px) 680px, 92vw"
+                className="object-cover object-top"
+              />
+              {/* the page dims a little while its pieces are lifted out */}
+              <div
+                aria-hidden
+                className="pointer-events-none absolute inset-0 bg-black"
+                style={{ opacity: "calc(var(--explode-now, 0) * 0.35)" }}
+              />
+            </>
           ) : (
             <Screen project={project} />
           )}
-        </div>
+        </RippleBox>
       </div>
+
+      {/* exploded-view slices, aligned exactly over the screenshot area */}
+      {slices.length > 0 && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d]"
+        >
+          {slices.map((sl, i) => {
+            const [t, r, b, l] = sl.inset;
+            return (
+              <div
+                key={i}
+                className="absolute inset-0 transition-[filter] duration-500"
+                style={{
+                  backgroundImage: `url(${project.screenshot})`,
+                  backgroundSize: "100% 100%",
+                  clipPath: `inset(${t}% ${r}% ${b}% ${l}% round 6px)`,
+                  transform: `translateZ(calc(var(--explode-now, 0) * ${sl.z}px))`,
+                  filter: `drop-shadow(0 calc(var(--explode-now, 0) * 26px) calc(var(--explode-now, 0) * 30px) rgb(0 0 0 / 0.45))`,
+                  transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+                }}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {/* phone mockup floating in front */}
+      {project.mobileShot && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -bottom-[14%] -right-[4%] hidden w-[23%] sm:block"
+          style={{ transform: "translateZ(150px) rotate(4deg)" }}
+        >
+          <div className="rounded-[22px] bg-[#111] p-[5%] shadow-[0_40px_60px_-20px_rgb(0_0_0/0.55)] ring-1 ring-white/10">
+            <div className="relative aspect-[390/844] overflow-hidden rounded-[16px]">
+              <Image src={project.mobileShot} alt="" fill sizes="180px" className="object-cover object-top" />
+              <span className="absolute left-1/2 top-[1.6%] h-[2.4%] w-[30%] -translate-x-1/2 rounded-full bg-black" />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* spot illustration floating far in front of the card */}
       <div

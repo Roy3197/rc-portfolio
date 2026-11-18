@@ -35,6 +35,7 @@ export default function Nav() {
             <li key={l.href}>
               <a
                 href={l.href}
+                data-magnetic
                 className="block rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-ink hover:text-paper sm:px-4"
               >
                 {l.label}

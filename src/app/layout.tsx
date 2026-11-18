@@ -3,6 +3,11 @@ import { Geist, Geist_Mono, Instrument_Serif, Shippori_Mincho } from "next/font/
 import "./globals.css";
 import { profile } from "@/data/site";
 import SmoothScroll from "@/components/SmoothScroll";
+import TimeOfDay from "@/components/TimeOfDay";
+import Atmosphere from "@/components/Atmosphere";
+import Cursor from "@/components/Cursor";
+import InkIntro from "@/components/InkIntro";
+import RippleDefs from "@/components/RippleDefs";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
@@ -31,7 +36,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} ${display.variable} ${jp.variable} antialiased`}
     >
       <body className="grain min-h-full">
+        <div aria-hidden className="sky-backdrop" />
         <SmoothScroll />
+        <TimeOfDay />
+        <Atmosphere />
+        <Cursor />
+        <RippleDefs />
+        <InkIntro />
         {children}
       </body>
     </html>

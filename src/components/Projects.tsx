@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   motion,
+  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -61,6 +62,27 @@ export default function Projects() {
   const progress = useSpring(scrollYProgress, { stiffness: 80, damping: 22, mass: 0.35 });
   const x = useTransform(() => -progress.get() * distanceMV.get());
 
+  // "Colour world": blend each project's accent by how centred it is.
+  const accents = projects.map((p) => {
+    const n = parseInt(p.accent.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  });
+  const world = useTransform(() => {
+    const c = centersMV.get();
+    const s = spanMV.get();
+    const pr = progress.get();
+    let r = 0, g = 0, b = 0, wsum = 0;
+    accents.forEach((a, i) => {
+      if (c[i] === undefined || !s) return;
+      const w = Math.max(0, 1 - Math.abs((pr - c[i]) / s) * 1.1);
+      r += a[0] * w; g += a[1] * w; b += a[2] * w; wsum += w;
+    });
+    if (!wsum) return "rgb(0 0 0 / 0)";
+    const strength = Math.min(1, wsum);
+    return `rgb(${(r / wsum) | 0} ${(g / wsum) | 0} ${(b / wsum) | 0} / ${(0.55 * strength).toFixed(3)})`;
+  });
+  const worldBg = useMotionTemplate`radial-gradient(60% 75% at 68% 52%, ${world}, transparent 72%), radial-gradient(40% 50% at 12% 88%, ${world}, transparent 70%)`;
+
   return (
     <section
       id="work"
@@ -69,6 +91,7 @@ export default function Projects() {
       style={horizontal ? { height: `calc(100svh + ${distance}px)` } : undefined}
     >
       <div className={horizontal ? "sticky top-0 flex h-svh flex-col justify-center overflow-hidden" : ""}>
+        {horizontal && <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: worldBg }} />}
         <motion.div
           ref={trackRef}
           className={
@@ -170,6 +193,8 @@ function Panel({
   const opacity = useTransform(d, [-1.2, -0.6, 0, 0.6, 1.2], [0.15, 0.75, 1, 0.75, 0.15]);
   const kanjiX = useTransform(d, [-1, 1], [260, -260]);
   const cardRotate = useTransform(d, [-1, 0, 1], [18, 0, -18]);
+  // pieces of the screenshot lift off while the card swings in/out, and settle when centred
+  const explode = useTransform(d, [-1, -0.32, -0.06, 0.06, 0.32, 1], [0.35, 1, 0, 0, 1, 0.35]);
 
   return (
     <div data-panel className={horizontal ? "shrink-0 [perspective:1800px]" : ""}>
@@ -226,10 +251,29 @@ function Panel({
           </a>
         </div>
 
-        <motion.div style={horizontal ? { rotateY: cardRotate } : undefined} className="[transform-style:preserve-3d]">
-          <TiltCard>
-            <ProjectVisual project={project} />
-          </TiltCard>
+        <motion.div
+          style={horizontal ? { rotateY: cardRotate, ["--explode" as string]: explode } : undefined}
+          className="relative [transform-style:preserve-3d]"
+        >
+          {/* soft accent glow behind the card */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -inset-[12%] -z-10 rounded-full opacity-40 blur-3xl"
+            style={{ background: `radial-gradient(closest-side, ${project.accent}, transparent)` }}
+          />
+          <a
+            href={project.url}
+            target="_blank"
+            rel="noreferrer"
+            data-cursor="Visit"
+            data-ripple-host
+            aria-label={`Open ${project.title} (${project.domain})`}
+            className="group/card block"
+          >
+            <TiltCard>
+              <ProjectVisual project={project} />
+            </TiltCard>
+          </a>
         </motion.div>
       </motion.article>
     </div>

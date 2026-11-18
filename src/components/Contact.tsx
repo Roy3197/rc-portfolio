@@ -1,16 +1,18 @@
 import { profile } from "@/data/site";
 import Reveal from "./Reveal";
 import FlyingCrane from "./FlyingCrane";
+import Lanterns from "./Lanterns";
 
 export default function Contact() {
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-line bg-paper-2">
+    <footer id="contact" className="relative overflow-hidden border-t border-line">
       <span
         aria-hidden
         className="pointer-events-none absolute -bottom-[0.18em] right-[-0.05em] select-none font-jp text-[clamp(14rem,40vw,36rem)] font-bold leading-none text-shu opacity-[0.08]"
       >
         縁
       </span>
+      <Lanterns />
       <FlyingCrane />
       <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-44 sm:px-8 sm:pt-56">
         <Reveal>
@@ -28,6 +30,8 @@ export default function Contact() {
         <Reveal delay={0.2}>
           <a
             href={`mailto:${profile.email}`}
+            data-magnetic
+            data-crane-perch
             className="group mt-12 inline-flex items-center gap-4 rounded-full bg-ink py-3 pl-7 pr-3 text-lg text-paper transition-transform hover:-translate-y-1"
           >
             {profile.email}

@@ -11,7 +11,8 @@ import {
   type MotionValue,
 } from "motion/react";
 import { profile } from "@/data/site";
-import { CloudLayer, Crane, FarMountains, MidHills, SunLayer, WaveLayer } from "./illustrations";
+import { useIntroDone } from "@/lib/intro";
+import { CloudLayer, Crane, FarRange, FujiLayer, HillLayer, MidRange, PineBough, SunLayer, WaveLayer } from "./illustrations";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -32,6 +33,7 @@ function Layer({
   p,
   mx,
   my,
+  from = 0,
   y,
   scale,
   depth,
@@ -43,6 +45,7 @@ function Layer({
   p: MotionValue<number>;
   mx: MotionValue<number>;
   my: MotionValue<number>;
+  from?: number;
   y: number;
   scale: number;
   depth: number;
@@ -50,16 +53,17 @@ function Layer({
   reduce: boolean;
   className?: string;
 }) {
-  const sy = useTransform(p, [0, 1], [0, reduce ? 0 : y]);
+  const sy = useTransform(p, [0, 1], [reduce ? 0 : from, reduce ? 0 : y]);
   const ss = useTransform(p, [0, 1], [1, reduce ? 1 : scale]);
   const px = useTransform(mx, (v) => v * depth);
   const py = useTransform(my, (v) => v * depth * 0.5);
   const totalY = useTransform(() => sy.get() + py.get());
+  const go = useIntroDone();
   return (
     <motion.div
       className="absolute inset-0"
       initial={reduce ? false : { opacity: 0, y: 70 }}
-      animate={{ opacity: 1, y: 0 }}
+      animate={go ? { opacity: 1, y: 0 } : undefined}
       transition={{ duration: 1.5, delay, ease }}
     >
       <motion.div className={`absolute inset-0 origin-bottom ${className}`} style={{ y: totalY, x: px, scale: ss }}>
@@ -72,6 +76,7 @@ function Layer({
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = !!useReducedMotion();
+  const go = useIntroDone();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const p = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
 
@@ -87,6 +92,14 @@ export default function Hero() {
   const textOpacity = useTransform(p, [0, 0.5], [1, reduce ? 1 : 0]);
   const textBlur = useTransform(p, [0, 0.5], ["blur(0px)", reduce ? "blur(0px)" : "blur(6px)"]);
   const cueOpacity = useTransform(p, [0, 0.12], [1, 0]);
+
+  // Pine bough: the closest layer, so it moves the most
+  const boughScrollY = useTransform(p, [0, 1], [0, reduce ? 0 : -260]);
+  const boughMY = useTransform(sy, (v) => v * 40);
+  const boughY = useTransform(() => boughScrollY.get() + boughMY.get());
+  const boughX = useTransform(sx, (v) => v * 70);
+  const boughS = useTransform(p, [0, 1], [1, reduce ? 1 : 1.35]);
+  const boughR = useTransform(sx, (v) => v * -3);
 
   // Cranes fly across as you scroll
   const crane1X = useTransform(p, [0, 1], ["0vw", reduce ? "0vw" : "-70vw"]);
@@ -112,29 +125,25 @@ export default function Hero() {
           className="absolute inset-x-0 bottom-0 top-[62%] [transform-style:preserve-3d] md:inset-[-3%]"
           style={{ rotateY: sceneRotY, rotateX: sceneRotX }}
         >
-          <div
-            aria-hidden
-            className="absolute inset-0 opacity-50"
-            style={{
-              backgroundImage:
-                "linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)",
-              backgroundSize: "72px 72px",
-              maskImage: "linear-gradient(to bottom, black, transparent 75%)",
-            }}
-          />
-          <Layer p={p} mx={sx} my={sy} y={260} scale={1.05} depth={-8} delay={0.1} reduce={reduce}>
+          <Layer p={p} mx={sx} my={sy} from={140} y={-170} scale={1.04} depth={-8} delay={0.1} reduce={reduce}>
             <SunLayer />
           </Layer>
-          <Layer p={p} mx={sx} my={sy} y={120} scale={1.12} depth={10} delay={0.25} reduce={reduce}>
-            <FarMountains />
+          <Layer p={p} mx={sx} my={sy} y={70} scale={1.06} depth={6} delay={0.2} reduce={reduce} className="paper-layer">
+            <FarRange />
           </Layer>
-          <Layer p={p} mx={sx} my={sy} y={60} scale={1.25} depth={22} delay={0.4} reduce={reduce} className="cloud-drift">
+          <Layer p={p} mx={sx} my={sy} y={110} scale={1.12} depth={12} delay={0.3} reduce={reduce} className="paper-layer">
+            <FujiLayer />
+          </Layer>
+          <Layer p={p} mx={sx} my={sy} y={60} scale={1.22} depth={22} delay={0.4} reduce={reduce} className="cloud-drift">
             <CloudLayer />
           </Layer>
-          <Layer p={p} mx={sx} my={sy} y={140} scale={1.45} depth={34} delay={0.55} reduce={reduce}>
-            <MidHills />
+          <Layer p={p} mx={sx} my={sy} y={150} scale={1.38} depth={32} delay={0.5} reduce={reduce} className="paper-layer">
+            <MidRange />
           </Layer>
-          <Layer p={p} mx={sx} my={sy} y={320} scale={1.9} depth={52} delay={0.7} reduce={reduce}>
+          <Layer p={p} mx={sx} my={sy} y={230} scale={1.6} depth={44} delay={0.6} reduce={reduce} className="paper-layer">
+            <HillLayer />
+          </Layer>
+          <Layer p={p} mx={sx} my={sy} y={330} scale={1.95} depth={58} delay={0.7} reduce={reduce} className="paper-layer">
             <WaveLayer />
           </Layer>
 
@@ -145,7 +154,7 @@ export default function Hero() {
           >
             <motion.div
               initial={reduce ? false : { opacity: 0, x: 140 }}
-              animate={{ opacity: 1, x: 0 }}
+              animate={go ? { opacity: 1, x: 0 } : undefined}
               transition={{ duration: 2.2, delay: 1, ease }}
             >
               <Crane className="w-full -scale-x-100" />
@@ -157,12 +166,24 @@ export default function Hero() {
           >
             <motion.div
               initial={reduce ? false : { opacity: 0 }}
-              animate={{ opacity: 1 }}
+              animate={go ? { opacity: 1 } : undefined}
               transition={{ duration: 2, delay: 1.5 }}
             >
               <Crane className="w-full -scale-x-100" />
             </motion.div>
           </motion.div>
+        </motion.div>
+
+        {/* ---------- Nearest layer: pine bough framing the corner ---------- */}
+        <motion.div
+          aria-hidden
+          className="paper-layer pointer-events-none absolute -right-[2vw] -top-[2vh] z-[5] hidden w-[40vw] max-w-[640px] md:block"
+          style={{ x: boughX, y: boughY, scale: boughS, rotate: boughR }}
+          initial={reduce ? false : { opacity: 0, x: 80, y: -60 }}
+          animate={go ? { opacity: 1, x: 0, y: 0 } : undefined}
+          transition={{ duration: 1.8, delay: 0.5, ease }}
+        >
+          <PineBough className="w-full origin-top-right" />
         </motion.div>
 
         {/* ---------- Foreground text ---------- */}
@@ -173,7 +194,7 @@ export default function Hero() {
           <motion.p
             className="mb-6 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted max-sm:text-[10px]"
             initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.8, delay: 0.2, ease }}
           >
             <span className="inline-block h-px w-10 bg-shu" />
@@ -188,7 +209,7 @@ export default function Hero() {
                     key={wi}
                     className={`mr-[0.22em] inline-block ${w.italic ? "italic text-shu" : ""}`}
                     initial={reduce ? false : { y: "110%", rotate: 4 }}
-                    animate={{ y: "0%", rotate: 0 }}
+                    animate={go ? { y: "0%", rotate: 0 } : undefined}
                     transition={{ duration: 1.1, delay: 0.35 + li * 0.12 + wi * 0.05, ease }}
                   >
                     {w.text}
@@ -201,7 +222,7 @@ export default function Hero() {
           <motion.p
             className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg"
             initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.9, delay: 1.1, ease }}
           >
             {profile.intro}
@@ -210,11 +231,12 @@ export default function Hero() {
           <motion.div
             className="mt-8 flex flex-wrap gap-3"
             initial={reduce ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.9, delay: 1.25, ease }}
           >
             <a
               href="#work"
+              data-magnetic
               className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-transform hover:-translate-y-0.5"
             >
               See the work
@@ -222,6 +244,7 @@ export default function Hero() {
             </a>
             <a
               href="#contact"
+              data-magnetic
               className="inline-flex items-center rounded-full border border-line bg-paper/60 px-6 py-3 text-sm font-medium backdrop-blur transition-colors hover:border-ink"
             >
               Get in touch

@@ -36,6 +36,7 @@ export type Project = {
   accent: string; // CSS color used for the project's visual
   visual: "flow" | "venue" | "quiz" | "cover";
   screenshot?: string; // real capture in /public/projects (2160 × 1418)
+  mobileShot?: string; // real phone capture (780 × 1688)
 };
 
 export const projects: Project[] = [
@@ -60,6 +61,7 @@ export const projects: Project[] = [
     accent: "#4f6bed",
     visual: "flow",
     screenshot: "/projects/musubiflow.jpg",
+    mobileShot: "/projects/musubiflow-mobile.jpg",
   },
   {
     slug: "nanahachi",
@@ -82,6 +84,7 @@ export const projects: Project[] = [
     accent: "#e09a3e",
     visual: "venue",
     screenshot: "/projects/nanahachi.jpg",
+    mobileShot: "/projects/nanahachi-mobile.jpg",
   },
   {
     slug: "practice-nihongo",
@@ -104,6 +107,7 @@ export const projects: Project[] = [
     accent: "#5f9c6b",
     visual: "quiz",
     screenshot: "/projects/practice-nihongo.jpg",
+    mobileShot: "/projects/practice-nihongo-mobile.jpg",
   },
   {
     slug: "presswyn",
@@ -126,6 +130,7 @@ export const projects: Project[] = [
     accent: "#d9452b",
     visual: "cover",
     screenshot: "/projects/presswyn.jpg",
+    mobileShot: "/projects/presswyn-mobile.jpg",
   },
 ];
 

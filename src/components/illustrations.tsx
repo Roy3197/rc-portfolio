@@ -55,61 +55,208 @@ export function Crane({
 }
 
 /* ------------------------------------------------------------------ */
-/* Hero landscape layers (viewBox 1440 × 900)                         */
+/* Hero paper-cut diorama layers (viewBox 1440 × 900)                 */
+/* Every colour comes from time-of-day tokens (see lib/sky.ts).       */
 /* ------------------------------------------------------------------ */
 const VB = "0 0 1440 900";
+const EDGE = { stroke: "var(--edge)", strokeWidth: 1.6, strokeLinejoin: "round" as const };
+const darker = (v: string, pct = 22) => `color-mix(in oklab, var(${v}), black ${pct}%)`;
+
+function Scene({ children }: { children: React.ReactNode }) {
+  return (
+    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
+      {children}
+    </svg>
+  );
+}
 
 export function SunLayer() {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
-      <circle cx="1060" cy="330" r="150" style={{ fill: "var(--shu)" }} />
-      {/* sun rays as thin rings */}
-      {[190, 232, 280].map((r, i) => (
-        <circle key={r} cx="1060" cy="330" r={r} fill="none" stroke="var(--shu)" strokeOpacity={0.22 - i * 0.06} strokeWidth="1.2" strokeDasharray={i === 1 ? "2 10" : undefined} />
+    <Scene>
+      <defs>
+        <radialGradient id="sun-glow">
+          <stop offset="0.55" stopColor="var(--sun)" stopOpacity="0.35" />
+          <stop offset="1" stopColor="var(--sun)" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="1060" cy="330" r="290" fill="url(#sun-glow)" />
+      <circle cx="1060" cy="330" r="150" style={{ fill: "var(--sun)" }} />
+      {[190, 232].map((r, i) => (
+        <circle key={r} cx="1060" cy="330" r={r} fill="none" stroke="var(--sun)" strokeOpacity={0.3 - i * 0.12} strokeWidth="1.2" strokeDasharray={i ? "2 10" : undefined} />
       ))}
-    </svg>
+    </Scene>
   );
 }
 
-export function FarMountains() {
+export function FarRange() {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
+    <Scene>
       <path
-        d="M0 900 L0 712 L120 652 L210 700 L330 628 L450 690 L560 646 L680 706 L760 664 L1010 470 Q1040 446 1070 470 L1250 640 L1340 604 L1440 650 L1440 900 Z"
-        style={{ fill: tone(10) }}
+        d="M0 900 L0 640 C 80 610, 140 560, 220 590 S 360 520, 440 560 S 560 600, 640 572 S 820 604, 900 566 S 1120 604, 1220 566 S 1360 524, 1440 560 L1440 900 Z"
+        style={{ fill: "var(--l-far)" }}
+        {...EDGE}
       />
+    </Scene>
+  );
+}
+
+export function FujiLayer() {
+  return (
+    <Scene>
+      <path d="M600 900 L1010 470 Q1040 446 1070 470 L1480 900 Z" style={{ fill: "var(--l-fuji)" }} {...EDGE} />
       {/* snow cap */}
       <path
-        d="M1010 470 Q1040 446 1070 470 L1112 510 L1094 505 L1078 524 L1060 505 L1044 527 L1028 505 L1012 520 L996 503 L979 495 Z"
+        d="M1010 470 Q1040 446 1070 470 L1116 518 L1098 512 L1080 534 L1062 512 L1046 538 L1028 512 L1010 528 L994 508 L972 502 Z"
         style={{ fill: "var(--snow)" }}
+        {...EDGE}
       />
-    </svg>
+      {/* ridge folds */}
+      <path d="M1040 452 L1020 560 M1062 470 L1092 600 M1018 474 L960 620" fill="none" stroke="var(--edge)" strokeWidth="1.2" />
+    </Scene>
   );
 }
 
-export function MidHills() {
+function Pine({ x, y, s = 1, fill }: { x: number; y: number; s?: number; fill: string }) {
   return (
-    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
+    <path
+      transform={`translate(${x} ${y}) scale(${s})`}
+      d="M0 -70 L-12 -46 L-6 -46 L-20 -24 L-11 -24 L-26 0 L26 0 L11 -24 L20 -24 L6 -46 L12 -46 Z M-3 0 h6 v12 h-6 z"
+      style={{ fill }}
+      {...EDGE}
+    />
+  );
+}
+
+/** Five-storey pagoda silhouette. */
+function Pagoda({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  let cy = 0;
+  const parts: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    const w = 46 - i * 6;
+    const rw = w + 30;
+    const bodyH = 13;
+    parts.push(`M${-w / 2 + 6} ${cy} h${w - 12} v${-bodyH} h${-(w - 12)} Z`);
+    cy -= bodyH;
+    // roof with upturned eaves
+    parts.push(
+      `M${-rw / 2} ${cy - 4} Q${-rw / 4} ${cy + 1} ${-w / 2} ${cy - 7} H${w / 2} Q${rw / 4} ${cy + 1} ${rw / 2} ${cy - 4} L${w / 2 - 4} ${cy - 11} H${-w / 2 + 4} Z`,
+    );
+    cy -= 11;
+  }
+  parts.push(`M-1.5 ${cy} v-30 h3 v30 Z`);
+  return <path transform={`translate(${x} ${y}) scale(${s})`} d={parts.join(" ")} style={{ fill: darker("--l-mid", 38) }} {...EDGE} />;
+}
+
+/** Vermilion torii gate. */
+function Torii({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} style={{ fill: "var(--shu)" }} stroke="var(--edge)" strokeWidth="1.2">
+      <path d="M-40 -62 Q0 -56 40 -62 L44 -70 Q0 -62 -44 -70 Z" style={{ fill: darker("--shu", 45) }} />
+      <path d="M-38 -60 H38 V-54 H-38 Z" />
+      <path d="M-32 -42 H32 V-37 H-32 Z" />
+      <path d="M-26 -54 h7 V0 h-7 Z M19 -54 h7 V0 h-7 Z" />
+      <path d="M-3 -54 h6 v12 h-6 Z" />
+    </g>
+  );
+}
+
+export function MidRange() {
+  const pine = darker("--l-mid", 28);
+  return (
+    <Scene>
       <path
-        d="M0 900 L0 772 C 160 716, 300 736, 420 762 S 680 704, 820 744 S 1080 800, 1220 732 S 1400 712, 1440 730 L1440 900 Z"
-        style={{ fill: tone(17) }}
+        d="M0 900 L0 742 C 120 702, 220 692, 330 718 S 520 762, 640 732 S 840 662, 980 692 S 1180 742, 1300 702 S 1420 682, 1440 692 L1440 900 Z"
+        style={{ fill: "var(--l-mid)" }}
+        {...EDGE}
       />
-      {/* pine trees */}
-      {[
-        [880, 748, 1],
-        [912, 756, 0.8],
-        [1180, 742, 1.1],
-        [1214, 738, 0.85],
-        [1246, 734, 0.7],
-        [520, 752, 0.9],
-      ].map(([x, y, s], i) => (
-        <path
-          key={i}
-          transform={`translate(${x} ${y}) scale(${s})`}
-          d="M0 -64 L-16 -30 L-8 -30 L-22 0 L22 0 L8 -30 L16 -30 Z M-2 0 h4 v10 h-4 z"
-          style={{ fill: tone(30) }}
-        />
-      ))}
+      <Pagoda x={1168} y={724} s={1.05} />
+      <Pine x={1112} y={732} s={0.8} fill={pine} />
+      <Pine x={1220} y={718} s={0.9} fill={pine} />
+      <Pine x={860} y={690} s={0.75} fill={pine} />
+      <Pine x={300} y={716} s={0.8} fill={pine} />
+    </Scene>
+  );
+}
+
+export function HillLayer() {
+  const pine = darker("--l-hill", 30);
+  return (
+    <Scene>
+      <path
+        d="M0 900 L0 802 C 140 772, 260 762, 400 792 S 640 832, 760 802 S 980 760, 1120 790 S 1340 820, 1440 792 L1440 900 Z"
+        style={{ fill: "var(--l-hill)" }}
+        {...EDGE}
+      />
+      <Torii x={1310} y={808} s={0.95} />
+      <Pine x={940} y={790} s={1.1} fill={pine} />
+      <Pine x={985} y={796} s={0.85} fill={pine} />
+      <Pine x={560} y={812} s={0.9} fill={pine} />
+    </Scene>
+  );
+}
+
+export function WaveLayer() {
+  let edge = "M0 900 L0 852";
+  for (let x = 0; x < 1440; x += 80) edge += ` Q ${x + 40} 818 ${x + 80} 852`;
+  edge += " L1440 900 Z";
+  return (
+    <Scene>
+      <defs>
+        <pattern id="seigaiha" width="80" height="40" patternUnits="userSpaceOnUse">
+          {[
+            [0, 0],
+            [80, 0],
+            [40, 20],
+            [0, 40],
+            [80, 40],
+          ].map(([cx, cy]) => (
+            <g key={`${cx}-${cy}`}>
+              {[38, 29, 20, 11].map((r) => (
+                <circle key={r} cx={cx} cy={cy} r={r} style={{ fill: "var(--l-wave)", stroke: "var(--wave-line)" }} strokeWidth="1.4" />
+              ))}
+            </g>
+          ))}
+        </pattern>
+      </defs>
+      <path d={edge} fill="url(#seigaiha)" {...EDGE} />
+    </Scene>
+  );
+}
+
+/** Foreground pine bough framing the top-right corner (nearest layer). */
+export function PineBough({ className }: { className?: string }) {
+  const clusters: [number, number, number, number][] = [
+    [470, 92, 64, 3.6],
+    [380, 150, 58, 3.3],
+    [290, 214, 52, 3.0],
+    [210, 250, 44, 2.9],
+    [420, 210, 46, 2.4],
+    [520, 196, 50, 2.2],
+    [330, 104, 40, 4.1],
+  ];
+  const needles = (cx: number, cy: number, r: number, dir: number) => {
+    let d = "";
+    for (let k = -7; k <= 7; k++) {
+      const a = dir + k * 0.16;
+      const len = r * (0.75 + 0.25 * Math.cos(k * 0.9));
+      const tx = cx + Math.cos(a) * len;
+      const ty = cy + Math.sin(a) * len;
+      const nx = Math.cos(a + Math.PI / 2) * 3.2;
+      const ny = Math.sin(a + Math.PI / 2) * 3.2;
+      d += `M${(cx + nx).toFixed(1)} ${(cy + ny).toFixed(1)} L${tx.toFixed(1)} ${ty.toFixed(1)} L${(cx - nx).toFixed(1)} ${(cy - ny).toFixed(1)} Z `;
+    }
+    return d;
+  };
+  return (
+    <svg viewBox="0 0 600 340" className={className} aria-hidden>
+      <g style={{ fill: darker("--l-near", 35) }} stroke="var(--edge)" strokeWidth="1.2" strokeLinejoin="round">
+        <path d="M640 -10 C 560 40, 500 70, 440 120 S 300 210, 200 252 L 196 244 C 290 200, 400 120, 470 66 S 580 -6, 610 -40 Z" />
+        <path d="M470 120 C 450 150, 430 190, 420 214 L 414 210 C 426 182, 444 146, 462 116 Z" />
+        <path d="M520 90 C 530 130, 528 170, 520 198 L 514 196 C 522 168, 522 132, 512 94 Z" />
+        {clusters.map(([cx, cy, r, dir], i) => (
+          <path key={i} d={needles(cx, cy, r, dir)} />
+        ))}
+      </g>
     </svg>
   );
 }
@@ -211,35 +358,6 @@ export function CloudLayer() {
       <Cloud x={900} y={430} s={1.15} sway={10} />
       <Cloud x={1360} y={530} s={0.8} flip sway={8} delay={3} />
       <Cloud x={700} y={650} s={0.72} sway={12} delay={6} />
-    </svg>
-  );
-}
-
-export function WaveLayer() {
-  // seigaiha wave pattern band with a scalloped top edge
-  let edge = "M0 900 L0 840";
-  for (let x = 0; x < 1440; x += 80) edge += ` Q ${x + 40} 806 ${x + 80} 840`;
-  edge += " L1440 900 Z";
-  return (
-    <svg viewBox={VB} preserveAspectRatio="xMaxYMax slice" className="size-full" aria-hidden>
-      <defs>
-        <pattern id="seigaiha" width="80" height="40" patternUnits="userSpaceOnUse">
-          {[
-            [0, 0],
-            [80, 0],
-            [40, 20],
-            [0, 40],
-            [80, 40],
-          ].map(([cx, cy]) => (
-            <g key={`${cx}-${cy}`}>
-              {[38, 29, 20, 11].map((r) => (
-                <circle key={r} cx={cx} cy={cy} r={r} style={{ fill: "var(--paper-2)" }} stroke={tone(28)} strokeWidth="1.3" />
-              ))}
-            </g>
-          ))}
-        </pattern>
-      </defs>
-      <path d={edge} fill="url(#seigaiha)" stroke={tone(40)} strokeWidth="1.5" />
     </svg>
   );
 }
