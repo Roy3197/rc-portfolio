@@ -252,19 +252,41 @@ export default function Hero() {
           </motion.div>
         </motion.div>
 
+        {/* Scroll cue: frosted pill that stays legible over the wave pattern */}
         <motion.div
-          aria-hidden
-          className="absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-2 rounded-full bg-paper/70 px-3 pb-2 pt-1.5 font-mono text-[10px] uppercase tracking-[0.3em] text-muted backdrop-blur md:flex"
+          className="absolute bottom-7 left-1/2 z-10 hidden -translate-x-1/2 md:block"
           style={{ opacity: cueOpacity }}
         >
-          scroll
-          <span className="relative h-8 w-px overflow-hidden bg-line">
-            <motion.span
-              className="absolute inset-x-0 top-0 h-1/2 bg-shu"
-              animate={reduce ? undefined : { y: ["-100%", "200%"] }}
-              transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
-            />
-          </span>
+          <motion.div
+            initial={reduce ? false : { opacity: 0, y: 16 }}
+            animate={go ? { opacity: 1, y: 0 } : undefined}
+            transition={{ duration: 0.9, delay: 1.6, ease }}
+          >
+          <motion.a
+            href="#work"
+            data-magnetic
+            aria-label="Scroll to the projects"
+            className="group flex items-center gap-3 rounded-full border border-line bg-[color-mix(in_oklab,var(--paper)_78%,transparent)] py-2 pl-2 pr-4 shadow-[0_12px_30px_-12px_rgb(0_0_0/0.35)] backdrop-blur-md transition-colors hover:border-shu"
+            animate={reduce ? undefined : { y: [0, -4, 0] }}
+            transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+          >
+            {/* mouse with a rolling ink-drop wheel */}
+            <span className="relative grid h-9 w-6 place-items-start justify-center rounded-full border-[1.5px] border-ink/70 pt-1.5">
+              <motion.span
+                className="block h-2 w-[3px] rounded-full bg-shu"
+                animate={reduce ? undefined : { y: [0, 9, 9], opacity: [1, 1, 0] }}
+                transition={{ duration: 1.5, repeat: Infinity, ease: [0.5, 0, 0.3, 1], times: [0, 0.7, 1] }}
+              />
+            </span>
+            <span className="flex flex-col leading-tight">
+              <span className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink">Scroll</span>
+              <span className="text-[11px] text-muted">to explore the work</span>
+            </span>
+            <span className="ml-1 grid size-7 rotate-[-6deg] place-items-center rounded-md border-[1.5px] border-shu font-jp text-sm font-bold text-shu transition-transform group-hover:rotate-0">
+              下
+            </span>
+          </motion.a>
+          </motion.div>
         </motion.div>
       </div>
     </section>
