@@ -14,6 +14,7 @@ import {
 import { projects, type Project } from "@/data/site";
 import TiltCard from "./TiltCard";
 import ProjectVisual from "./ProjectVisual";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -147,7 +148,7 @@ function Intro({ horizontal }: { horizontal: boolean }) {
       </p>
       {horizontal && (
         <p className="mt-10 flex items-center gap-3 text-sm text-muted">
-          Keep scrolling <span className="text-shu">→</span>
+          Keep scrolling <ArrowRight size={16} aria-hidden className="text-shu" />
         </p>
       )}
     </div>
@@ -159,8 +160,9 @@ function Outro({ horizontal }: { horizontal: boolean }) {
     <div className={horizontal ? "w-[28vw] shrink-0" : ""}>
       <p className="font-jp text-[clamp(5rem,12vw,11rem)] font-bold leading-none text-stroke">次</p>
       <p className="mt-4 font-display text-4xl">What&apos;s next?</p>
-      <a href="#contact" className="mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-shu">
-        Let&apos;s build it together <span>→</span>
+      <a href="#contact" className="group mt-4 inline-flex items-center gap-2 text-sm text-muted hover:text-shu">
+        Let&apos;s build it together
+        <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
       </a>
     </div>
   );
@@ -247,7 +249,11 @@ function Panel({
             className="group mt-8 inline-flex items-center gap-2 border-b border-ink pb-1 text-sm font-medium transition-colors hover:border-shu hover:text-shu"
           >
             Visit {project.domain}
-            <span className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">↗</span>
+            <ArrowUpRight
+              size={16}
+              aria-hidden
+              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
           </a>
         </div>
 

@@ -4,6 +4,7 @@ import { useRef, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { capabilities } from "@/data/site";
 import Reveal from "./Reveal";
+import { ToolLogo, brandColor, toolIcons } from "./icons";
 
 /**
  * A 3D ring of solid skill "blocks" orbiting a lacquered sphere.
@@ -24,10 +25,22 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
     left: `calc(var(--cw) / -2)`,
     top: `calc(var(--ch) / -2)`,
   };
-  const content = (
+  const icon = toolIcons[label];
+  const brand = icon ? brandColor(icon) : null;
+  // Front face: logo in its brand colour (softened toward the ink tone).
+  // Back face: plain ink, so colour "lights up" as a block swings to the front.
+  const content = (front: boolean) => (
     <>
-      <span className="mr-2 font-jp text-[0.55em] text-shu">{num}</span>
-      {label}
+      <span className="absolute left-2 top-1.5 font-mono text-[9px] tracking-wider text-shu/80">{num}</span>
+      {icon && (
+        <span
+          className="mr-[0.45em] grid shrink-0 place-items-center"
+          style={{ color: front && brand ? mix(brand, "var(--ink)", 18) : "currentColor" }}
+        >
+          <ToolLogo name={label} size="1.05em" tinted={front} />
+        </span>
+      )}
+      <span className="truncate">{label}</span>
     </>
   );
   const faceText =
@@ -48,7 +61,7 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
           boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.14)",
         }}
       >
-        {content}
+        {content(true)}
       </div>
       {/* back — readable from behind, slightly dimmer */}
       <div
@@ -59,7 +72,7 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
           background: `linear-gradient(160deg, ${mix("var(--card)", "black", 8)}, ${mix("var(--card)", "black", 22)})`,
         }}
       >
-        {content}
+        {content(false)}
       </div>
       {/* top edge */}
       <div

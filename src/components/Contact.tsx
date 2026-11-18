@@ -2,6 +2,8 @@ import { profile } from "@/data/site";
 import Reveal from "./Reveal";
 import FlyingCrane from "./FlyingCrane";
 import Lanterns from "./Lanterns";
+import { ArrowUpRight } from "lucide-react";
+import { socialIcon } from "./icons";
 
 export default function Contact() {
   return (
@@ -35,8 +37,8 @@ export default function Contact() {
             className="group mt-12 inline-flex items-center gap-4 rounded-full bg-ink py-3 pl-7 pr-3 text-lg text-paper transition-transform hover:-translate-y-1"
           >
             {profile.email}
-            <span className="grid size-10 place-items-center rounded-full bg-shu transition-transform duration-500 group-hover:rotate-45">
-              ↗
+            <span className="grid size-10 place-items-center rounded-full bg-shu text-white transition-transform duration-500 group-hover:rotate-45">
+              <ArrowUpRight size={20} strokeWidth={2.2} aria-hidden />
             </span>
           </a>
         </Reveal>
@@ -46,14 +48,29 @@ export default function Contact() {
             © {profile.name}
             {profile.location && ` · ${profile.location}`}
           </p>
-          <ul className="flex gap-6">
-            {profile.socials.map((s) => (
-              <li key={s.label}>
-                <a href={s.href} target="_blank" rel="noreferrer" className="transition-colors hover:text-shu">
-                  {s.label} ↗
-                </a>
-              </li>
-            ))}
+          <ul className="flex gap-3">
+            {profile.socials.map((s) => {
+              const Icon = socialIcon[s.label];
+              return (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-magnetic
+                    className="group inline-flex items-center gap-2 rounded-full border border-line py-1.5 pl-2.5 pr-3 text-ink/80 transition-colors hover:border-shu hover:text-shu"
+                  >
+                    {Icon && <Icon size={16} />}
+                    {s.label}
+                    <ArrowUpRight
+                      size={14}
+                      aria-hidden
+                      className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                    />
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

@@ -12,6 +12,7 @@ import {
 } from "motion/react";
 import { profile } from "@/data/site";
 import { useIntroDone } from "@/lib/intro";
+import { ArrowRight } from "lucide-react";
 import { CloudLayer, Crane, FarRange, FujiLayer, HillLayer, MidRange, PineBough, SunLayer, WaveLayer } from "./illustrations";
 
 const ease = [0.22, 1, 0.36, 1] as const;
@@ -240,7 +241,7 @@ export default function Hero() {
               className="group inline-flex items-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-medium text-paper transition-transform hover:-translate-y-0.5"
             >
               See the work
-              <span className="transition-transform group-hover:translate-x-1">→</span>
+              <ArrowRight size={16} aria-hidden className="transition-transform group-hover:translate-x-1" />
             </a>
             <a
               href="#contact"
