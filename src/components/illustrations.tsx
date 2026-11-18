@@ -2,6 +2,7 @@
 
 import { motion, useReducedMotion } from "motion/react";
 import type { CSSProperties } from "react";
+import { Headset, Mail, MessageCircleMore, Phone } from "lucide-react";
 
 /* Shared tones derived from the theme tokens so every illustration works in light and dark mode. */
 const tone = (pct: number) => `color-mix(in srgb, var(--ink) ${pct}%, var(--paper))`;
@@ -375,19 +376,77 @@ function Spot({ children, className }: { children: React.ReactNode; className?: 
   );
 }
 
-/** MusubiFlow — a mizuhiki knot tying chat, call and mail together. */
+/**
+ * MusubiFlow: chat, phone and email channels each tied by a cord into one
+ * support agent at the centre (musubi = to tie). Dots run along the cords
+ * like conversations being routed to the agent.
+ */
 export function KnotArt({ accent, className }: { accent: string; className?: string }) {
+  const reduce = useReducedMotion();
+  const C = 80; // centre
+  const ORBIT = 50; // distance of the channel badges from the centre
+  const BADGE = 15;
+  const HUB = 17;
+  const channels = [
+    { Icon: MessageCircleMore, angle: 210, label: "chat" },
+    { Icon: Phone, angle: -30, label: "call" },
+    { Icon: Mail, angle: 90, label: "mail" },
+  ];
+  const tint = `color-mix(in oklab, ${accent} 16%, var(--card))`;
+
+  const cords = channels.map(({ angle }) => {
+    const a = (angle * Math.PI) / 180;
+    const ux = Math.cos(a);
+    const uy = Math.sin(a);
+    const sx = C + ux * (ORBIT - BADGE - 1);
+    const sy = C + uy * (ORBIT - BADGE - 1);
+    // enter the hub slightly off-centre so the three cords swirl like a knot
+    const ea = a + 0.55;
+    const ex = C + Math.cos(ea) * (HUB + 6);
+    const ey = C + Math.sin(ea) * (HUB + 6);
+    const mx = (sx + ex) / 2 - uy * 9;
+    const my = (sy + ey) / 2 + ux * 9;
+    return `M${sx.toFixed(1)} ${sy.toFixed(1)} Q${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+  });
+
   return (
     <Spot className={className}>
-      <circle cx="80" cy="80" r="70" style={{ fill: CARD }} />
-      <path d="M38 96 C 20 60, 70 36, 80 72 C 90 36, 140 60, 122 96 C 108 124, 64 118, 80 72 C 96 118, 52 124, 38 96 Z" stroke={accent} strokeWidth="5" />
-      <path d="M80 72 C 74 92, 66 108, 54 128 M80 72 C 86 92, 94 108, 106 128" stroke={accent} strokeWidth="5" />
-      {/* channel icons on the loops */}
-      <rect x="22" y="30" width="30" height="22" rx="7" style={{ fill: CARD }} />
-      <path d="M30 52 l-4 8 l10 -8" style={{ fill: CARD }} />
-      <path d="M116 30 c 6 -6 16 4 10 10 l-4 4 c 4 8 8 12 16 16 l4 -4 c 6 -6 16 4 10 10" />
-      <rect x="64" y="128" width="32" height="22" rx="3" style={{ fill: CARD }} />
-      <path d="M64 130 l16 11 l16 -11" />
+      <circle cx={C} cy={C} r="70" style={{ fill: CARD }} />
+      {/* thread linking the channels */}
+      <circle cx={C} cy={C} r={ORBIT} fill="none" stroke={accent} strokeOpacity="0.35" strokeWidth="1.6" strokeDasharray="2 5" />
+
+      {/* cords from each channel into the agent */}
+      {cords.map((d, i) => (
+        <path key={i} d={d} stroke={accent} strokeWidth="3.4" fill="none" />
+      ))}
+      {/* the cord wrapped around the agent: the knot */}
+      <circle cx={C} cy={C} r={HUB + 6} fill="none" stroke={accent} strokeWidth="3.4" />
+      <circle cx={C} cy={C} r={HUB + 6} fill="none" stroke={CARD} strokeWidth="1" strokeDasharray="3 9" />
+
+      {/* conversations travelling to the agent */}
+      {!reduce &&
+        cords.map((d, i) => (
+          <circle key={i} r="2.6" fill={accent} stroke={CARD} strokeWidth="1">
+            <animateMotion dur="2.4s" begin={`${i * 0.8}s`} repeatCount="indefinite" path={d} />
+          </circle>
+        ))}
+
+      {/* channel badges */}
+      {channels.map(({ Icon, angle, label }) => {
+        const a = (angle * Math.PI) / 180;
+        const x = C + Math.cos(a) * ORBIT;
+        const y = C + Math.sin(a) * ORBIT;
+        return (
+          <g key={label}>
+            <circle cx={x} cy={y} r={BADGE} style={{ fill: tint }} stroke={accent} strokeWidth="2" />
+            <Icon x={x - 8.5} y={y - 8.5} size={17} color={accent} strokeWidth={2.2} />
+          </g>
+        );
+      })}
+
+      {/* the agent */}
+      <circle cx={C} cy={C} r={HUB} fill={accent} stroke="none" />
+      <Headset x={C - 10} y={C - 10} size={20} color="#fff" strokeWidth={2.2} />
     </Spot>
   );
 }
@@ -477,8 +536,28 @@ export function DeskArt({ className }: { className?: string }) {
         <path d="M265 20 V130 M200 75 H330" strokeOpacity="0.5" />
         {/* lamp */}
         <path d="M44 240 h40 M64 240 V150 L104 112" />
+        {/* light: a soft warm cone from the shade opening down to the desk,
+            drawn before the laptop so the laptop sits inside the light */}
+        <defs>
+          <linearGradient id="lamp-light" gradientUnits="userSpaceOnUse" x1="118" y1="125" x2="205" y2="284">
+            <stop offset="0" stopColor="#ffd9a0" stopOpacity="0.55" />
+            <stop offset="0.6" stopColor="#ffb870" stopOpacity="0.18" />
+            <stop offset="1" stopColor="#ffb870" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id="lamp-pool">
+            <stop offset="0" stopColor="#ffcf8a" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#ffcf8a" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <motion.g
+          stroke="none"
+          animate={reduce ? undefined : { opacity: [0.9, 1, 0.94, 1, 0.9] }}
+          transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
+        >
+          <path d="M126 114 L110 136 L146 284 L274 284 Z" fill="url(#lamp-light)" />
+          <ellipse cx="210" cy="283" rx="78" ry="9" fill="url(#lamp-pool)" />
+        </motion.g>
         <path d="M92 100 l34 14 l-16 22 z" style={{ fill: "var(--shu)" }} />
-        <path d="M112 132 l20 46" stroke="var(--shu)" strokeOpacity="0.4" strokeDasharray="2 6" />
         {/* laptop */}
         <path d="M120 160 h120 v76 h-120 z" style={{ fill: CARD }} />
         <path d="M104 240 h152 l-10 14 h-132 z" style={{ fill: tone(14) }} />
