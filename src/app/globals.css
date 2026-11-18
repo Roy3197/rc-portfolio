@@ -1,26 +1,139 @@
 @import "tailwindcss";
 
+/* ---------- Tokens: washi paper (light) / sumi ink (dark) ---------- */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f3eee4;
+  --paper-2: #ebe4d6;
+  --card: #fbf8f1;
+  --ink: #17140f;
+  --muted: #6d6458;
+  --line: rgb(23 20 15 / 0.12);
+  --shu: #d4402a; /* vermilion seal red */
+  --shu-soft: rgb(212 64 42 / 0.12);
+  --grain-opacity: 0.06;
+  --cloud: #fbf8f1;
+  --cloud-line: rgb(23 20 15 / 0.38);
+  --snow: #f3eee4;
+  --mist: rgb(243 238 228 / 0.82);
+  color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #0f0e0c;
+    --paper-2: #16140f;
+    --card: #1a1814;
+    --ink: #ede6da;
+    --muted: #9b9183;
+    --line: rgb(237 230 218 / 0.12);
+    --shu: #ff5b3d;
+    --shu-soft: rgb(255 91 61 / 0.14);
+    --grain-opacity: 0.08;
+    --cloud: #4a443c; /* moonlit, clearly lighter than the night sky */
+    --cloud-line: rgb(237 230 218 / 0.5);
+    --snow: #8a8276;
+    --mist: rgb(110 102 92 / 0.45);
+    color-scheme: dark;
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-shu: var(--shu);
+  --color-shu-soft: var(--shu-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-display), "Times New Roman", serif;
+  --font-jp: var(--font-jp), "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+html {
+  background: var(--paper);
+}
+
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  overflow-x: clip;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--shu);
+  color: var(--paper);
+}
+
+/* Paper grain overlay */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Infinite marquee */
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-track {
+  animation: marquee 38s linear infinite;
+}
+
+@keyframes drift {
+  from { transform: translateX(-2.5%); }
+  to { transform: translateX(2.5%); }
+}
+.cloud-drift > svg {
+  animation: drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes cloud-sway {
+  from { transform: translateX(-16px); }
+  to { transform: translateX(16px); }
+}
+.cloud-sway {
+  animation: cloud-sway 10s ease-in-out infinite alternate;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+@keyframes ring-spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-360deg); }
+}
+.ring-spin {
+  animation: ring-spin 40s linear infinite;
+}
+
+.text-stroke {
+  -webkit-text-stroke: 1px var(--ink);
+  color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .cloud-drift > svg,
+  .cloud-sway,
+  .float,
+  .ring-spin { animation: none; }
+  html { scroll-behavior: auto; }
 }
