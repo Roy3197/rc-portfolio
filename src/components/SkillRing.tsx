@@ -8,13 +8,39 @@ import { ToolLogo, brandColor, toolIcons } from "./icons";
 
 /**
  * A 3D ring of solid skill "blocks" orbiting a lacquered sphere.
- * Each block is a real CSS box (front, back and four edge faces), so it has
+ * Each block is an extruded rounded rectangle (front, back, four walls and
+ * four curved corners built from strips), so it has
  * thickness and its back face reads correctly instead of showing mirrored text.
  * The ring spins on its own (CSS) and scroll adds extra rotation and tilt.
  */
 const mix = (a: string, b: string, pct: number) => `color-mix(in oklab, ${a}, ${b} ${pct}%)`;
 
 const FACE = "absolute [backface-visibility:hidden]";
+
+/** Corner radius of the blocks, and how many strips approximate each rounded corner. */
+const R = 9;
+const CORNER_SEGMENTS = 4;
+// chord length of one strip, plus a little overlap so no hairline gaps show
+const SEG_LEN = 2 * R * Math.sin(Math.PI / (4 * CORNER_SEGMENTS)) + 0.8;
+// [x sign, y sign, start angle] for each corner (screen coords, y points down)
+const CORNERS: [number, number, number][] = [
+  [1, -1, -90], // top-right
+  [1, 1, 0], // bottom-right
+  [-1, 1, 90], // bottom-left
+  [-1, -1, 180], // top-left
+];
+
+/**
+ * Wall shade by outward direction: lit from above, so the top is lightest,
+ * the sides mid-dark and the underside darkest. Corners blend between them.
+ */
+function wallColor(theta: number) {
+  const up = -Math.sin((theta * Math.PI) / 180); // 1 = facing up, -1 = facing down
+  if (up >= 0) {
+    return `color-mix(in oklab, ${mix("var(--card)", "white", 14)}, ${mix("var(--card)", "black", 30)} ${Math.round((1 - up) * 100)}%)`;
+  }
+  return `color-mix(in oklab, ${mix("var(--card)", "black", 45)}, ${mix("var(--card)", "black", 30)} ${Math.round((1 + up) * 100)}%)`;
+}
 
 function SkillBlock({ label, index, angle }: { label: string; index: number; angle: number }) {
   const num = String(index + 1).padStart(2, "0");
@@ -44,7 +70,7 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
     </>
   );
   const faceText =
-    "flex items-center justify-center rounded-[6px] px-3 text-center font-display text-[clamp(0.85rem,1.7vw,1.6rem)] leading-tight";
+    "flex items-center justify-center rounded-[9px] px-3 text-center font-display text-[clamp(0.85rem,1.7vw,1.6rem)] leading-tight";
 
   return (
     <div
@@ -58,7 +84,9 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
           ...faceBox,
           transform: `translateZ(${half("--t")})`,
           background: `linear-gradient(160deg, ${mix("var(--card)", "white", 10)}, var(--card) 55%, ${mix("var(--card)", "black", 12)})`,
-          boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.14)",
+          // soft bevel so the square face still reads as a softened tile
+          boxShadow:
+            "inset 0 1px 0 rgb(255 255 255 / 0.16), inset 1px 0 0 rgb(255 255 255 / 0.06), inset 0 -2px 3px rgb(0 0 0 / 0.25), inset -1px 0 0 rgb(0 0 0 / 0.2)",
         }}
       >
         {content(true)}
@@ -74,45 +102,74 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
       >
         {content(false)}
       </div>
-      {/* top edge */}
+      {/* ---- Walls of an extruded rounded rectangle ----
+          Straight walls are shortened by the corner radius; each corner is a
+          quarter-cylinder built from thin strips, so the sides follow the
+          rounded faces exactly and nothing pokes out at any viewing angle. */}
+      {/* top wall */}
       <div
         className={FACE}
         style={{
-          width: "var(--cw)",
-          height: "var(--t)",
-          left: `calc(var(--cw) / -2)`,
-          top: `calc(var(--t) / -2)`,
+          width: `calc(var(--cw) - ${2 * R}px + 1px)`,
+          height: "calc(var(--t) + 1px)",
+          left: `calc((var(--cw) - ${2 * R}px + 1px) / -2)`,
+          top: `calc((var(--t) + 1px) / -2)`,
           transform: `rotateX(90deg) translateZ(${half("--ch")})`,
-          background: mix("var(--card)", "white", 14),
+          background: wallColor(-90),
         }}
       />
-      {/* bottom edge */}
+      {/* bottom wall */}
       <div
         className={FACE}
         style={{
-          width: "var(--cw)",
-          height: "var(--t)",
-          left: `calc(var(--cw) / -2)`,
-          top: `calc(var(--t) / -2)`,
+          width: `calc(var(--cw) - ${2 * R}px + 1px)`,
+          height: "calc(var(--t) + 1px)",
+          left: `calc((var(--cw) - ${2 * R}px + 1px) / -2)`,
+          top: `calc((var(--t) + 1px) / -2)`,
           transform: `rotateX(-90deg) translateZ(${half("--ch")})`,
-          background: mix("var(--card)", "black", 45),
+          background: wallColor(90),
         }}
       />
-      {/* left + right edges, with a thin vermilion inlay */}
+      {/* left + right walls, with a thin vermilion inlay */}
       {[-90, 90].map((deg) => (
         <div
           key={deg}
           className={FACE}
           style={{
-            width: "var(--t)",
-            height: "var(--ch)",
-            left: `calc(var(--t) / -2)`,
-            top: `calc(var(--ch) / -2)`,
+            width: "calc(var(--t) + 1px)",
+            height: `calc(var(--ch) - ${2 * R}px + 1px)`,
+            left: `calc((var(--t) + 1px) / -2)`,
+            top: `calc((var(--ch) - ${2 * R}px + 1px) / -2)`,
             transform: `rotateY(${deg}deg) translateZ(${half("--cw")})`,
-            background: `linear-gradient(90deg, ${mix("var(--card)", "black", 30)} 0 42%, var(--shu) 42% 58%, ${mix("var(--card)", "black", 30)} 58%)`,
+            background: `linear-gradient(90deg, ${wallColor(0)} 0 42%, var(--shu) 42% 58%, ${wallColor(0)} 58%)`,
           }}
         />
       ))}
+      {/* rounded corners: CORNER_SEGMENTS strips per corner */}
+      {CORNERS.map(([sx, sy, start]) =>
+        Array.from({ length: CORNER_SEGMENTS }, (_, k) => {
+          const theta = start + (k + 0.5) * (90 / CORNER_SEGMENTS); // screen angle, y down
+          const rad = (theta * Math.PI) / 180;
+          const dist = R * Math.cos(Math.PI / (4 * CORNER_SEGMENTS)); // chord midpoint
+          const cx = `calc(${sx} * (var(--cw) / 2 - ${R}px) + ${(Math.cos(rad) * dist).toFixed(3)}px)`;
+          const cy = `calc(${sy} * (var(--ch) / 2 - ${R}px) + ${(Math.sin(rad) * dist).toFixed(3)}px)`;
+          return (
+            <div
+              key={`${start}-${k}`}
+              className={FACE}
+              style={{
+                width: `${SEG_LEN}px`,
+                height: "calc(var(--t) + 1px)",
+                left: `${-SEG_LEN / 2}px`,
+                top: `calc((var(--t) + 1px) / -2)`,
+                // rotateX(90) stands the strip up along z; rotateZ aims its outward normal at theta
+                transform: `translate3d(${cx}, ${cy}, 0) rotateZ(${theta + 90}deg) rotateX(90deg)`,
+                background: wallColor(theta),
+              }}
+            />
+          );
+        }),
+      )}
     </div>
   );
 }
