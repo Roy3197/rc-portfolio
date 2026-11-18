@@ -9,8 +9,8 @@ import { skyState } from "@/lib/sky";
  *  - front: sakura petals by day, fireflies by night (both flee the cursor),
  *           plus a tapered ink trail following the pointer
  */
-type Petal = { x: number; y: number; vx: number; vy: number; s: number; rot: number; vr: number; flip: number; vf: number; tint: number };
-type Fly = { x: number; y: number; a: number; speed: number; phase: number; vx: number; vy: number };
+type Petal = { x: number; y: number; vx: number; vy: number; s: number; rot: number; vr: number; flip: number; vf: number; tint: number; back: boolean };
+type Fly = { x: number; y: number; a: number; speed: number; phase: number; vx: number; vy: number; back: boolean };
 type Star = { x: number; y: number; r: number; tw: number };
 
 export default function Atmosphere() {
@@ -23,6 +23,7 @@ export default function Atmosphere() {
     const front = frontRef.current!;
     const bctx = back.getContext("2d")!;
     const fctx = front.getContext("2d")!;
+    const frontCtx = fctx;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
 
     let w = 0;
@@ -53,29 +54,39 @@ export default function Atmosphere() {
       tw: rand(0, Math.PI * 2),
     }));
 
-    const newPetal = (anywhere: boolean): Petal => ({
+    // Back petals drift behind the page content: smaller, slower, fainter.
+    const newPetal = (anywhere: boolean, back: boolean): Petal => ({
       x: anywhere ? rand(-40, w) : rand(-120, w * 0.7),
       y: anywhere ? rand(-40, h) : rand(-60, -20),
-      vx: rand(0.35, 1.0),
-      vy: rand(0.45, 1.1),
-      s: rand(5, 11),
+      vx: rand(0.35, 1.0) * (back ? 0.55 : 1),
+      vy: rand(0.45, 1.1) * (back ? 0.55 : 1),
+      s: back ? rand(3, 6) : rand(6, 11),
       rot: rand(0, Math.PI * 2),
       vr: rand(-0.03, 0.03),
       flip: rand(0, Math.PI * 2),
       vf: rand(0.02, 0.06),
       tint: Math.random(),
+      back,
     });
-    const petals: Petal[] = Array.from({ length: mobile ? 16 : 36 }, () => newPetal(true));
+    const petalCount = mobile ? 26 : 56;
+    const petals: Petal[] = Array.from({ length: petalCount }, (_, i) => newPetal(true, i < petalCount * 0.45));
 
-    const flies: Fly[] = Array.from({ length: mobile ? 14 : 30 }, () => ({
-      x: rand(0, w),
-      y: rand(h * 0.15, h),
-      a: rand(0, Math.PI * 2),
-      speed: rand(0.2, 0.6),
-      phase: rand(0, Math.PI * 2),
-      vx: 0,
-      vy: 0,
-    }));
+    // ~45% of fireflies live on the back canvas (behind the page content):
+    // smaller, dimmer, slower and with less scroll parallax, so they read as distant.
+    const flyCount = mobile ? 24 : 52;
+    const flies: Fly[] = Array.from({ length: flyCount }, (_, i) => {
+      const back = i < flyCount * 0.45;
+      return {
+        x: rand(0, w),
+        y: rand(h * 0.1, h),
+        a: rand(0, Math.PI * 2),
+        speed: rand(0.2, 0.6) * (back ? 0.55 : 1),
+        phase: rand(0, Math.PI * 2),
+        vx: 0,
+        vy: 0,
+        back,
+      };
+    });
 
     // pointer + ink trail
     const pointer = { x: -9999, y: -9999, active: false };
@@ -117,6 +128,7 @@ export default function Atmosphere() {
     };
 
     const drawPetal = (p: Petal, alpha: number) => {
+      const fctx = p.back ? bctx : frontCtx;
       fctx.save();
       fctx.translate(p.x, p.y);
       fctx.rotate(p.rot);
@@ -170,46 +182,56 @@ export default function Atmosphere() {
 
       if (day > 0.02) {
         for (const p of petals) {
-          const [rx, ry] = repel(p.x, p.y, 150);
-          p.x += p.vx + Math.sin(time * 0.012 + p.flip) * 0.5 + rx;
-          p.y += p.vy - sd * 0.35 + ry;
+          // distant petals barely notice the cursor and move less with scroll
+          const [rx0, ry0] = repel(p.x, p.y, p.back ? 80 : 150);
+          const k = p.back ? 0.25 : 1;
+          const rx = rx0 * k;
+          const ry = ry0 * k;
+          p.x += p.vx + Math.sin(time * 0.012 + p.flip) * (p.back ? 0.3 : 0.5) + rx;
+          p.y += p.vy - sd * (p.back ? 0.12 : 0.35) + ry;
           p.rot += p.vr + rx * 0.02;
           p.flip += p.vf;
-          if (p.y > h + 30 || p.x > w + 40) Object.assign(p, newPetal(false));
+          if (p.y > h + 30 || p.x > w + 40) Object.assign(p, newPetal(false, p.back));
           else if (p.y < -40) {
             // scrolled past the top: re-enter from below so they never bunch up
-            Object.assign(p, newPetal(true));
+            Object.assign(p, newPetal(true, p.back));
             p.y = h + rand(10, 80);
           }
-          drawPetal(p, 0.85 * day);
+          drawPetal(p, (p.back ? 0.5 : 0.85) * day);
         }
       }
 
       if (night > 0.02) {
         fctx.globalCompositeOperation = "lighter";
+        bctx.globalCompositeOperation = "lighter";
         for (const f of flies) {
+          const ctx = f.back ? bctx : fctx;
+          const radius = f.back ? 8 : 14;
           f.a += (Math.sin(time * 0.01 + f.phase) * 0.05);
-          const [rx, ry] = repel(f.x, f.y, 130);
-          f.vx = f.vx * 0.9 + rx * 0.4;
-          f.vy = f.vy * 0.9 + ry * 0.4;
+          // distant flies barely notice the cursor
+          const [rx, ry] = repel(f.x, f.y, f.back ? 70 : 130);
+          const push = f.back ? 0.15 : 0.4;
+          f.vx = f.vx * 0.9 + rx * push;
+          f.vy = f.vy * 0.9 + ry * push;
           f.x += Math.cos(f.a) * f.speed + f.vx;
-          f.y += Math.sin(f.a) * f.speed * 0.6 + f.vy - sd * 0.15;
+          f.y += Math.sin(f.a) * f.speed * 0.6 + f.vy - sd * (f.back ? 0.05 : 0.15);
           if (f.x < -20) f.x = w + 20;
           if (f.x > w + 20) f.x = -20;
           if (f.y < -20) f.y = h + 20;
           if (f.y > h + 20) f.y = -20;
           const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(time * 0.04 + f.phase));
-          const a = night * pulse;
-          const grd = fctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, 14);
+          const a = night * pulse * (f.back ? 0.6 : 1);
+          const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
           grd.addColorStop(0, `rgba(255, 236, 150, ${a})`);
           grd.addColorStop(0.25, `rgba(214, 240, 120, ${a * 0.55})`);
           grd.addColorStop(1, "rgba(214, 240, 120, 0)");
-          fctx.fillStyle = grd;
-          fctx.beginPath();
-          fctx.arc(f.x, f.y, 14, 0, Math.PI * 2);
-          fctx.fill();
+          ctx.fillStyle = grd;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
+          ctx.fill();
         }
         fctx.globalCompositeOperation = "source-over";
+        bctx.globalCompositeOperation = "source-over";
       }
 
       // ink trail: tapered brush stroke fading over 380ms

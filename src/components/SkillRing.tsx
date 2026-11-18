@@ -1,19 +1,165 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 import { capabilities } from "@/data/site";
 import Reveal from "./Reveal";
 
-// A 3D cylinder of skill tiles. It spins on its own (CSS) and the scroll
-// position adds extra rotation and tilt (motion), so it reacts to the reader.
+/**
+ * A 3D ring of solid skill "blocks" orbiting a lacquered sphere.
+ * Each block is a real CSS box (front, back and four edge faces), so it has
+ * thickness and its back face reads correctly instead of showing mirrored text.
+ * The ring spins on its own (CSS) and scroll adds extra rotation and tilt.
+ */
+const mix = (a: string, b: string, pct: number) => `color-mix(in oklab, ${a}, ${b} ${pct}%)`;
+
+const FACE = "absolute [backface-visibility:hidden]";
+
+function SkillBlock({ label, index, angle }: { label: string; index: number; angle: number }) {
+  const num = String(index + 1).padStart(2, "0");
+  const half = (v: string) => `calc(var(${v}) / 2)`;
+  const faceBox: CSSProperties = {
+    width: "var(--cw)",
+    height: "var(--ch)",
+    left: `calc(var(--cw) / -2)`,
+    top: `calc(var(--ch) / -2)`,
+  };
+  const content = (
+    <>
+      <span className="mr-2 font-jp text-[0.55em] text-shu">{num}</span>
+      {label}
+    </>
+  );
+  const faceText =
+    "flex items-center justify-center rounded-[6px] px-3 text-center font-display text-[clamp(0.85rem,1.7vw,1.6rem)] leading-tight";
+
+  return (
+    <div
+      className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]"
+      style={{ transform: `rotateY(${angle}deg) translateZ(var(--r))` }}
+    >
+      {/* front */}
+      <div
+        className={`${FACE} ${faceText} border border-white/10 text-ink`}
+        style={{
+          ...faceBox,
+          transform: `translateZ(${half("--t")})`,
+          background: `linear-gradient(160deg, ${mix("var(--card)", "white", 10)}, var(--card) 55%, ${mix("var(--card)", "black", 12)})`,
+          boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.14)",
+        }}
+      >
+        {content}
+      </div>
+      {/* back — readable from behind, slightly dimmer */}
+      <div
+        className={`${FACE} ${faceText} border border-white/5 text-muted`}
+        style={{
+          ...faceBox,
+          transform: `rotateY(180deg) translateZ(${half("--t")})`,
+          background: `linear-gradient(160deg, ${mix("var(--card)", "black", 8)}, ${mix("var(--card)", "black", 22)})`,
+        }}
+      >
+        {content}
+      </div>
+      {/* top edge */}
+      <div
+        className={FACE}
+        style={{
+          width: "var(--cw)",
+          height: "var(--t)",
+          left: `calc(var(--cw) / -2)`,
+          top: `calc(var(--t) / -2)`,
+          transform: `rotateX(90deg) translateZ(${half("--ch")})`,
+          background: mix("var(--card)", "white", 14),
+        }}
+      />
+      {/* bottom edge */}
+      <div
+        className={FACE}
+        style={{
+          width: "var(--cw)",
+          height: "var(--t)",
+          left: `calc(var(--cw) / -2)`,
+          top: `calc(var(--t) / -2)`,
+          transform: `rotateX(-90deg) translateZ(${half("--ch")})`,
+          background: mix("var(--card)", "black", 45),
+        }}
+      />
+      {/* left + right edges, with a thin vermilion inlay */}
+      {[-90, 90].map((deg) => (
+        <div
+          key={deg}
+          className={FACE}
+          style={{
+            width: "var(--t)",
+            height: "var(--ch)",
+            left: `calc(var(--t) / -2)`,
+            top: `calc(var(--ch) / -2)`,
+            transform: `rotateY(${deg}deg) translateZ(${half("--cw")})`,
+            background: `linear-gradient(90deg, ${mix("var(--card)", "black", 30)} 0 42%, var(--shu) 42% 58%, ${mix("var(--card)", "black", 30)} 58%)`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
+function Sphere() {
+  return (
+    <div aria-hidden className="absolute grid size-[clamp(110px,19vw,230px)] place-items-center [transform:translateZ(0px)]">
+      {/* soft contact shadow under the sphere */}
+      <div className="absolute left-1/2 top-[96%] h-[16%] w-[80%] -translate-x-1/2 rounded-[50%] bg-black/45 blur-xl" />
+      {/* glow */}
+      <div
+        className="absolute inset-[-30%] rounded-full opacity-60 blur-2xl"
+        style={{ background: "radial-gradient(closest-side, var(--shu), transparent)" }}
+      />
+      {/* the lacquered ball */}
+      <div
+        className="relative size-full overflow-hidden rounded-full"
+        style={{
+          background: [
+            // specular highlight
+            "radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.85) 0, rgb(255 255 255 / 0.25) 9%, transparent 20%)",
+            // reflected light along the lower rim
+            `radial-gradient(circle at 70% 88%, ${mix("var(--shu)", "white", 30)} 0, transparent 26%)`,
+            // body: lit top-left, falling into shadow bottom-right
+            `radial-gradient(circle at 36% 30%, ${mix("var(--shu)", "white", 22)} 0%, var(--shu) 34%, ${mix("var(--shu)", "black", 42)} 74%, ${mix("var(--shu)", "black", 68)} 100%)`,
+          ].join(", "),
+          boxShadow: "inset -10px -16px 36px rgb(0 0 0 / 0.35), inset 6px 8px 18px rgb(255 255 255 / 0.12)",
+        }}
+      >
+        {/* embossed kanji, shaded to sit on the curved surface */}
+        <span
+          className="absolute inset-0 grid place-items-center font-jp text-[clamp(3.2rem,9.5vw,8.6rem)] font-bold leading-none"
+          style={{
+            background: "linear-gradient(150deg, rgb(255 248 236), rgb(255 226 200) 45%, rgb(214 150 120))",
+            WebkitBackgroundClip: "text",
+            backgroundClip: "text",
+            color: "transparent",
+            filter: "drop-shadow(1px 2px 0 rgb(0 0 0 / 0.25)) drop-shadow(-1px -1px 0 rgb(255 255 255 / 0.15))",
+            transform: "scale(1.02, 0.98)",
+          }}
+        >
+          結
+        </span>
+        {/* a second, faint highlight sweeping over the glyph */}
+        <div
+          className="pointer-events-none absolute inset-0 rounded-full"
+          style={{ background: "radial-gradient(circle at 30% 24%, rgb(255 255 255 / 0.35), transparent 32%)" }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function SkillRing() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const p = useSpring(scrollYProgress, { stiffness: 70, damping: 20 });
   const rotY = useTransform(p, [0, 1], [reduce ? 0 : 140, reduce ? 0 : -140]);
-  const rotX = useTransform(p, [0, 0.5, 1], [reduce ? -10 : -26, -10, reduce ? -10 : 8]);
+  const rotX = useTransform(p, [0, 0.5, 1], [reduce ? -12 : -26, -12, reduce ? -12 : 6]);
 
   const n = capabilities.length;
   const step = 360 / n;
@@ -32,29 +178,25 @@ export default function SkillRing() {
       </div>
 
       <div
-        className="relative mx-auto mt-6 grid h-[clamp(320px,52vw,560px)] place-items-center [perspective:1100px] [transform-style:preserve-3d]"
-        style={{ ["--r" as string]: "clamp(200px, 34vw, 470px)" }}
+        className="relative mx-auto mt-6 grid h-[clamp(340px,54vw,580px)] place-items-center [perspective:1100px] [transform-style:preserve-3d]"
+        style={
+          {
+            "--r": "clamp(200px, 34vw, 470px)",
+            "--cw": "clamp(96px, 14vw, 190px)",
+            "--ch": "clamp(42px, 6vw, 72px)",
+            "--t": "clamp(10px, 1.3vw, 18px)",
+          } as CSSProperties
+        }
       >
-        {/* glowing core */}
-        <div aria-hidden className="absolute size-[clamp(96px,18vw,220px)] rounded-full bg-shu [transform:translateZ(0px)]" />
-        <span aria-hidden className="absolute font-jp text-[clamp(3rem,9vw,8rem)] font-bold leading-none text-paper [transform:translateZ(1px)]">
-          結
-        </span>
+        <Sphere />
 
         <motion.div className="relative [transform-style:preserve-3d]" style={{ rotateX: rotX, rotateY: rotY }}>
           <div className="relative [transform-style:preserve-3d] max-md:[transform:rotateX(-16deg)]">
-          <div className="ring-spin relative [transform-style:preserve-3d]">
-            {capabilities.map((c, i) => (
-              <div
-                key={c}
-                className="absolute left-1/2 top-1/2 flex h-[clamp(40px,6vw,72px)] w-[clamp(92px,14vw,190px)] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-2xl border border-line bg-card/90 px-3 text-center font-display text-[clamp(0.85rem,1.7vw,1.6rem)] leading-tight shadow-[0_20px_40px_-20px_rgb(0_0_0/0.35)] [backface-visibility:visible]"
-                style={{ transform: `rotateY(${i * step}deg) translateZ(var(--r))` }}
-              >
-                <span className="mr-2 font-jp text-xs text-shu">{String(i + 1).padStart(2, "0")}</span>
-                {c}
-              </div>
-            ))}
-          </div>
+            <div className="ring-spin relative [transform-style:preserve-3d]">
+              {capabilities.map((c, i) => (
+                <SkillBlock key={c} label={c} index={i} angle={i * step} />
+              ))}
+            </div>
           </div>
         </motion.div>
       </div>
