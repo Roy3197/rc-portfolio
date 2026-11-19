@@ -11,28 +11,27 @@ import { spotArt } from "./illustrations";
  * variable --explode, which the projects gallery drives from scroll.
  */
 const SLICES: Record<string, { inset: [number, number, number, number]; z: number }[]> = {
+  // Depths kept small: with perspective, pieces lifted further than ~60px grow
+  // and drift past the browser frame, which reads as a rendering glitch.
   musubiflow: [
-    { inset: [0, 0, 91.6, 0], z: 95 },
-    { inset: [16.5, 22, 50.5, 22], z: 180 },
-    { inset: [65.5, 30.5, 27.3, 30.5], z: 247 },
+    { inset: [0, 0, 91.6, 0], z: 18 }, // nav bar
+    { inset: [16.5, 22, 50.5, 22], z: 48 }, // headline
+    { inset: [65.5, 30.5, 27.3, 30.5], z: 34 }, // call-to-action buttons
   ],
   nanahachi: [
-    { inset: [0, 0, 92.3, 0], z: 95 },
-    { inset: [24.5, 52, 54.5, 7], z: 199 },
-    { inset: [14.3, 7.5, 9.3, 52], z: 133 },
-    { inset: [76.3, 36.3, 5.8, 49], z: 256 },
+    { inset: [0, 0, 92.3, 0], z: 18 }, // nav bar
+    { inset: [24.5, 52, 54.5, 7], z: 48 }, // "Work by day. Unwind by night."
+    { inset: [14.3, 7.5, 9.3, 52], z: 30 }, // venue photo
   ],
   "practice-nihongo": [
-    { inset: [0, 0, 93, 0], z: 95 },
-    { inset: [11.2, 23.5, 66.8, 23.5], z: 190 },
-    { inset: [45.6, 7.6, 30.2, 7.6], z: 152 },
-    { inset: [76.3, 7.6, 16.3, 7.6], z: 237 },
+    { inset: [0, 0, 93, 0], z: 18 }, // nav bar
+    { inset: [11.2, 23.5, 66.8, 23.5], z: 48 }, // headline
+    { inset: [45.6, 7.6, 30.2, 7.6], z: 34 }, // JLPT level cards
   ],
   presswyn: [
-    { inset: [0, 0, 93.5, 0], z: 95 },
-    { inset: [23.4, 50.4, 58.8, 11.4], z: 209 },
-    { inset: [22.6, 25.4, 45.7, 59.8], z: 152 },
-    { inset: [81.8, 11.8, 0, 12.4], z: 114 },
+    { inset: [0, 0, 93.5, 0], z: 18 }, // nav bar
+    { inset: [23.4, 50.4, 58.8, 11.4], z: 48 }, // headline
+    { inset: [22.6, 25.4, 45.7, 59.8], z: 34 }, // cover mock-up
   ],
 };
 
@@ -56,10 +55,10 @@ function RippleBox({ children, className }: { children: ReactNode; className?: s
       t += 1;
       s.energy *= 0.94;
       const e = s.energy;
-      disp.setAttribute("scale", (e * 34).toFixed(2));
+      disp.setAttribute("scale", (e * 16).toFixed(2));
       noise.setAttribute("baseFrequency", `${(0.006 + Math.sin(t * 0.05) * 0.002).toFixed(4)} ${(0.018 + e * 0.02).toFixed(4)}`);
-      r.setAttribute("dx", (e * 7).toFixed(2));
-      b.setAttribute("dx", (-e * 7).toFixed(2));
+      r.setAttribute("dx", (e * 3).toFixed(2));
+      b.setAttribute("dx", (-e * 3).toFixed(2));
       if (e > 0.01) s.raf = requestAnimationFrame(step);
       else {
         s.raf = 0;
@@ -116,7 +115,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
   return (
     <div
       style={style}
-      className="relative [transform-style:preserve-3d] [--explode-now:max(var(--explode,0),var(--explode-hover,0))] group-hover/card:[--explode-hover:0.55]"
+      className="relative [transform-style:preserve-3d] [--explode-now:max(var(--explode,0),var(--explode-hover,0))] group-hover/card:[--explode-hover:0.7]"
     >
       <div className="overflow-hidden rounded-[20px] border border-line bg-card shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
         {/* browser chrome */}
@@ -142,7 +141,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
               <div
                 aria-hidden
                 className="pointer-events-none absolute inset-0 bg-black"
-                style={{ opacity: "calc(var(--explode-now, 0) * 0.35)" }}
+                style={{ opacity: "calc(var(--explode-now, 0) * 0.12)" }}
               />
             </>
           ) : (
@@ -168,7 +167,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
                   backgroundSize: "100% 100%",
                   clipPath: `inset(${t}% ${r}% ${b}% ${l}% round 6px)`,
                   transform: `translateZ(calc(var(--explode-now, 0) * ${sl.z}px))`,
-                  filter: `drop-shadow(0 calc(var(--explode-now, 0) * 26px) calc(var(--explode-now, 0) * 30px) rgb(0 0 0 / 0.45))`,
+                  filter: `drop-shadow(0 calc(var(--explode-now, 0) * 8px) calc(var(--explode-now, 0) * 12px) rgb(0 0 0 / 0.3))`,
                   transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
               />
