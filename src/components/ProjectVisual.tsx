@@ -118,19 +118,19 @@ function RippleBox({ children, className }: { children: ReactNode; className?: s
 }
 
 /**
- * scrollDriven: the parent sets --explode from scroll every frame (the phone
- * card deck). Slices then follow it directly (no easing transition) and skip
- * their drop-shadow, which would be re-rasterised on every frame.
+ * flat: no 3D at all (the phone card deck). Mobile browsers mis-sort
+ * translateZ layers across stacked sticky cards, so pieces of one card bleed
+ * through the next; the deck renders a plain 2D visual instead.
  */
-export default function ProjectVisual({ project, scrollDriven = false }: { project: Project; scrollDriven?: boolean }) {
+export default function ProjectVisual({ project, flat = false }: { project: Project; flat?: boolean }) {
   const style = { "--accent": project.accent } as CSSProperties;
   const Art = spotArt[project.visual];
-  const slices = project.screenshot ? (SLICES[project.slug] ?? []) : [];
+  const slices = project.screenshot && !flat ? (SLICES[project.slug] ?? []) : [];
 
   return (
     <div
       style={style}
-      className="relative [transform-style:preserve-3d] [--explode-now:max(var(--explode,0),var(--explode-hover,0))] group-hover/card:[--explode-hover:0.7]"
+      className={flat ? "relative" : "relative [transform-style:preserve-3d] [--explode-now:max(var(--explode,0),var(--explode-hover,0))] group-hover/card:[--explode-hover:0.7]"}
     >
       <div className="overflow-hidden rounded-[20px] border border-line bg-card shadow-[0_40px_80px_-30px_rgb(0_0_0/0.45)]">
         {/* browser chrome */}
@@ -169,9 +169,7 @@ export default function ProjectVisual({ project, scrollDriven = false }: { proje
       {slices.length > 0 && (
         <div
           aria-hidden
-          className={`pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d] ${
-            scrollDriven ? "" : "pointer-coarse:hidden"
-          }`}
+          className="pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d] pointer-coarse:hidden"
         >
           {slices.map((sl, i) => {
             const [t, r, b, l] = sl.inset;
@@ -184,10 +182,8 @@ export default function ProjectVisual({ project, scrollDriven = false }: { proje
                   backgroundSize: "100% 100%",
                   clipPath: `inset(${t}% ${r}% ${b}% ${l}% round 6px)`,
                   transform: `translateZ(calc(var(--explode-now, 0) * ${sl.z}px))`,
-                  filter: scrollDriven
-                    ? undefined
-                    : `drop-shadow(0 calc(var(--explode-now, 0) * 8px) calc(var(--explode-now, 0) * 12px) rgb(0 0 0 / 0.3))`,
-                  transition: scrollDriven ? undefined : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+                  filter: `drop-shadow(0 calc(var(--explode-now, 0) * 8px) calc(var(--explode-now, 0) * 12px) rgb(0 0 0 / 0.3))`,
+                  transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
               />
             );
@@ -200,7 +196,7 @@ export default function ProjectVisual({ project, scrollDriven = false }: { proje
         <div
           aria-hidden
           className="pointer-events-none absolute -bottom-[14%] -right-[4%] hidden w-[23%] sm:block"
-          style={{ transform: "translateZ(150px) rotate(4deg)" }}
+          style={{ transform: flat ? "rotate(4deg)" : "translateZ(150px) rotate(4deg)" }}
         >
           <div className="rounded-[22px] bg-[#111] p-[5%] shadow-[0_40px_60px_-20px_rgb(0_0_0/0.55)] ring-1 ring-white/10">
             <div className="relative aspect-[390/844] overflow-hidden rounded-[16px]">
@@ -214,7 +210,7 @@ export default function ProjectVisual({ project, scrollDriven = false }: { proje
       {/* spot illustration floating far in front of the card */}
       <div
         className="pointer-events-none absolute -bottom-6 -left-3 w-[68px] sm:-bottom-10 sm:-left-12 sm:w-[clamp(96px,11vw,150px)]"
-        style={{ transform: "translateZ(110px)" }}
+        style={flat ? undefined : { transform: "translateZ(110px)" }}
       >
         <div className="float drop-shadow-[0_24px_30px_rgb(0_0_0/0.25)]">
           <Art accent={project.accent} className="w-full" />
@@ -224,7 +220,7 @@ export default function ProjectVisual({ project, scrollDriven = false }: { proje
       {/* floating badge that pops out in 3D */}
       <div
         className="absolute right-3 -top-7 hidden items-center sm:flex gap-2 rounded-2xl border border-line bg-paper px-3 py-2 shadow-xl sm:-right-6"
-        style={{ transform: "translateZ(70px)" }}
+        style={flat ? undefined : { transform: "translateZ(70px)" }}
       >
         <span
           className="grid size-9 place-items-center rounded-xl font-jp text-base font-bold text-white"

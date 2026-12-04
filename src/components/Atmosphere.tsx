@@ -6,10 +6,9 @@ import { skyState } from "@/lib/sky";
 /**
  * Two fixed, full-screen canvases:
  *  - back:  twinkling stars, fading in as the page turns to night
- *  - front: sakura petals by day, fireflies by night (both flee the cursor),
+ *  - front: fireflies by night (they flee the cursor),
  *           plus a tapered ink trail following the pointer
  */
-type Petal = { x: number; y: number; vx: number; vy: number; s: number; rot: number; vr: number; flip: number; vf: number; tint: number; back: boolean };
 type Fly = { x: number; y: number; a: number; speed: number; phase: number; vx: number; vy: number; back: boolean };
 type Star = { x: number; y: number; r: number; tw: number };
 
@@ -23,7 +22,6 @@ export default function Atmosphere() {
     const front = frontRef.current!;
     const bctx = back.getContext("2d")!;
     const fctx = front.getContext("2d")!;
-    const frontCtx = fctx;
     const finePointer = window.matchMedia("(pointer: fine)").matches;
 
     let w = 0;
@@ -36,7 +34,7 @@ export default function Atmosphere() {
       // resize with a new height. Reallocating two full-screen canvases mid-
       // scroll causes a hitch, so only grow, and only reset on a width change.
       if (!finePointer && nw === w && nh <= h) return;
-      // Soft petals and glows don't need retina sharpness on a small GPU.
+      // Soft glows don't need retina sharpness on a small GPU.
       dpr = Math.min(finePointer ? 2 : 1.25, window.devicePixelRatio || 1);
       w = nw;
       h = nh;
@@ -60,23 +58,6 @@ export default function Atmosphere() {
       r: rand(0.4, 1.5),
       tw: rand(0, Math.PI * 2),
     }));
-
-    // Back petals drift behind the page content: smaller, slower, fainter.
-    const newPetal = (anywhere: boolean, back: boolean): Petal => ({
-      x: anywhere ? rand(-40, w) : rand(-120, w * 0.7),
-      y: anywhere ? rand(-40, h) : rand(-60, -20),
-      vx: rand(0.35, 1.0) * (back ? 0.55 : 1),
-      vy: rand(0.45, 1.1) * (back ? 0.55 : 1),
-      s: back ? rand(3, 6) : rand(6, 11),
-      rot: rand(0, Math.PI * 2),
-      vr: rand(-0.03, 0.03),
-      flip: rand(0, Math.PI * 2),
-      vf: rand(0.02, 0.06),
-      tint: Math.random(),
-      back,
-    });
-    const petalCount = mobile ? 18 : 56;
-    const petals: Petal[] = Array.from({ length: petalCount }, (_, i) => newPetal(true, i < petalCount * 0.45));
 
     // ~45% of fireflies live on the back canvas (behind the page content):
     // smaller, dimmer, slower and with less scroll parallax, so they read as distant.
@@ -134,30 +115,6 @@ export default function Atmosphere() {
       return [(dx / d) * f - (dy / d) * f * 0.6, (dy / d) * f + (dx / d) * f * 0.6];
     };
 
-    const drawPetal = (p: Petal, alpha: number) => {
-      const fctx = p.back ? bctx : frontCtx;
-      fctx.save();
-      fctx.translate(p.x, p.y);
-      fctx.rotate(p.rot);
-      fctx.scale(1, Math.cos(p.flip)); // tumbling in 3D
-      const g = p.tint;
-      fctx.fillStyle = `rgba(${246 - g * 6}, ${178 + g * 40}, ${192 + g * 30}, ${alpha})`;
-      const s = p.s;
-      fctx.beginPath();
-      fctx.moveTo(0, -s);
-      fctx.bezierCurveTo(s * 0.9, -s * 0.8, s * 0.8, s * 0.6, 0, s);
-      fctx.bezierCurveTo(-s * 0.8, s * 0.6, -s * 0.9, -s * 0.8, 0, -s);
-      fctx.fill();
-      // notch line
-      fctx.strokeStyle = `rgba(226, 120, 140, ${alpha * 0.5})`;
-      fctx.lineWidth = 0.8;
-      fctx.beginPath();
-      fctx.moveTo(0, -s * 0.9);
-      fctx.lineTo(0, s * 0.3);
-      fctx.stroke();
-      fctx.restore();
-    };
-
     let raf = 0;
     let running = true;
     let time = 0;
@@ -166,7 +123,6 @@ export default function Atmosphere() {
       if (!running) return;
       time += 1;
       const night = skyState.night;
-      const day = 1 - night;
       const sd = scrollDelta;
       scrollDelta = 0;
 
@@ -186,27 +142,6 @@ export default function Atmosphere() {
 
       // ---------- front ----------
       fctx.clearRect(0, 0, w, h);
-
-      if (day > 0.02) {
-        for (const p of petals) {
-          // distant petals barely notice the cursor and move less with scroll
-          const [rx0, ry0] = repel(p.x, p.y, p.back ? 80 : 150);
-          const k = p.back ? 0.25 : 1;
-          const rx = rx0 * k;
-          const ry = ry0 * k;
-          p.x += p.vx + Math.sin(time * 0.012 + p.flip) * (p.back ? 0.3 : 0.5) + rx;
-          p.y += p.vy - sd * (p.back ? 0.12 : 0.35) + ry;
-          p.rot += p.vr + rx * 0.02;
-          p.flip += p.vf;
-          if (p.y > h + 30 || p.x > w + 40) Object.assign(p, newPetal(false, p.back));
-          else if (p.y < -40) {
-            // scrolled past the top: re-enter from below so they never bunch up
-            Object.assign(p, newPetal(true, p.back));
-            p.y = h + rand(10, 80);
-          }
-          drawPetal(p, (p.back ? 0.5 : 0.85) * day);
-        }
-      }
 
       if (night > 0.02) {
         fctx.globalCompositeOperation = "lighter";

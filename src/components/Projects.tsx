@@ -409,11 +409,12 @@ function DeckCard({
     const travel = Math.max(1, vh.get() - pin);
     return Math.min(1, Math.max(0, 1 - (y - pin) / travel));
   });
-  // pieces lift off on the way in, peak mid-slide, and settle as the card lands
-  const explode = useTransform(enter, [0, 0.5, 0.88, 1], [0, 1, 0.3, 0]);
+  // the preview grows into place as the card lands (2D only: 3D layers
+  // mis-sort across stacked sticky cards on mobile browsers)
+  const settle = useTransform(enter, [0, 1], [0.9, 1]);
 
   return (
-    <div data-panel className="sticky" style={{ top: pin, height: `calc(100svh - ${STICK}px)` }}>
+    <div data-panel className="sticky isolate" style={{ top: pin, zIndex: i + 1, height: `calc(100svh - ${STICK}px)` }}>
       <motion.article
         className="relative flex max-h-[700px] flex-col rounded-[28px] border border-line bg-card p-4 pb-6 shadow-[0_-18px_40px_-24px_rgb(0_0_0/0.6)]"
         style={{ height: CARD_H, scale, transformOrigin: "50% 0%" }}
@@ -424,7 +425,7 @@ function DeckCard({
           className="absolute inset-x-10 top-0 h-px"
           style={{ background: `linear-gradient(90deg, transparent, ${project?.accent ?? "var(--shu)"}, transparent)` }}
         />
-        {project ? <ProjectFace project={project} explode={explode} /> : <NextFace />}
+        {project ? <ProjectFace project={project} settle={settle} /> : <NextFace />}
 
         {/* darkens the card as the next one covers it */}
         <motion.div
@@ -437,7 +438,7 @@ function DeckCard({
   );
 }
 
-function ProjectFace({ project, explode }: { project: Project; explode: MotionValue<number> }) {
+function ProjectFace({ project, settle }: { project: Project; settle: MotionValue<number> }) {
   return (
     <>
           <span
@@ -447,7 +448,7 @@ function ProjectFace({ project, explode }: { project: Project; explode: MotionVa
             {project.kanji}
           </span>
 
-          <motion.div className="[perspective:1100px]" style={{ ["--explode" as string]: explode }}>
+          <motion.div style={{ scale: settle }}>
             <a
               href={project.url}
               target="_blank"
@@ -455,7 +456,7 @@ function ProjectFace({ project, explode }: { project: Project; explode: MotionVa
               aria-label={`Open ${project.title} (${project.domain})`}
               className="block"
             >
-              <ProjectVisual project={project} scrollDriven />
+              <ProjectVisual project={project} flat />
             </a>
           </motion.div>
 
