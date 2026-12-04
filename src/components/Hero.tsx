@@ -220,8 +220,15 @@ export default function Hero() {
             animate={go ? { opacity: 1, y: 0 } : undefined}
             transition={{ duration: 0.8, delay: 0.2, ease }}
           >
-            <span className="inline-block h-px w-10 bg-shu" />
-            {profile.name} · {profile.role}
+            <span className="inline-block h-px w-10 shrink-0 bg-shu max-sm:mt-[0.55em] max-sm:self-start" />
+            {/* phones: name on the first line, role below it, instead of wrapping mid-phrase */}
+            <span className="flex flex-col gap-1.5 sm:block">
+              <span>{profile.name}</span>
+              <span>
+                <span className="max-sm:hidden"> · </span>
+                {profile.role}
+              </span>
+            </span>
           </motion.p>
 
           <h1 className="font-display text-[clamp(2.7rem,min(7.4vw,11vh),7rem)] leading-[0.92] tracking-[-0.02em]">
