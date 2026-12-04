@@ -116,6 +116,7 @@ export default function Atmosphere() {
     };
 
     let raf = 0;
+    let shown = true;
     let running = true;
     let time = 0;
     const tick = () => {
@@ -123,6 +124,14 @@ export default function Atmosphere() {
       if (!running) return;
       time += 1;
       const night = skyState.night;
+      // By day nothing is drawn on phones (no cursor trail); take both
+      // full-screen canvases out of compositing instead of clearing them.
+      const show = finePointer || night > 0.02;
+      if (show !== shown) {
+        shown = show;
+        back.style.display = front.style.display = show ? "" : "none";
+      }
+      if (!show) return;
       const sd = scrollDelta;
       scrollDelta = 0;
 

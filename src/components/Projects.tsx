@@ -402,6 +402,10 @@ function DeckCard({
   const cover = useTransform(s, (v) => (last ? 0 : Math.min(1, Math.max(0, v - i))));
   const scale = useTransform(cover, [0, 1], [1, 0.9]);
   const dim = useTransform(cover, [0, 1], [0, 0.62]);
+  // Once the next card fully covers this one only its top edge peeks out, so
+  // stop drawing its contents. Keeping every card's screenshots alive exhausts
+  // GPU memory on phones, which then paints the stack as black slabs.
+  const visibility = useTransform(s, (v) => (!last && v - i >= 1 ? "hidden" : "visible"));
 
   // 0 when the card's top enters at the bottom of the screen, 1 once it has pinned
   const enter = useTransform(() => {
@@ -425,7 +429,9 @@ function DeckCard({
           className="absolute inset-x-10 top-0 h-px"
           style={{ background: `linear-gradient(90deg, transparent, ${project?.accent ?? "var(--shu)"}, transparent)` }}
         />
-        {project ? <ProjectFace project={project} settle={settle} /> : <NextFace />}
+        <motion.div className="contents" style={{ visibility }}>
+          {project ? <ProjectFace project={project} settle={settle} /> : <NextFace />}
+        </motion.div>
 
         {/* darkens the card as the next one covers it */}
         <motion.div

@@ -25,13 +25,13 @@ export default function Nav() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-8">
         <Link
           href="/#top"
-          className="group flex items-center gap-3 rounded-full border border-line bg-paper/70 p-1.5 backdrop-blur-md sm:pr-4"
+          className="group flex items-center gap-3 rounded-full border border-line bg-paper/95 p-1.5 sm:pr-4 md:bg-paper/70 md:backdrop-blur-md"
         >
           <LogoMark shape="circle" className="size-8 transition-transform duration-500 group-hover:rotate-[360deg]" />
           <span className="sr-only sm:hidden">{profile.name}</span>
           <span className="hidden text-sm font-medium sm:inline">{profile.name}</span>
         </Link>
-        <ul className="flex items-center gap-1 rounded-full border border-line bg-paper/70 p-1 text-sm backdrop-blur-md">
+        <ul className="flex items-center gap-1 rounded-full border border-line bg-paper/95 p-1 text-sm md:bg-paper/70 md:backdrop-blur-md">
           {links.map((l) => (
             <li key={l.href}>
               <Link
