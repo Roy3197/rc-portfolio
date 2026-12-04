@@ -9,7 +9,8 @@ const dir = join(process.cwd(), "assets/fonts");
 const [serif, serifItalic, jp] = await Promise.all([
   readFile(join(dir, "InstrumentSerif-Regular.ttf")),
   readFile(join(dir, "InstrumentSerif-Italic.ttf")),
-  // Subset containing only 作 縁 墨 — add characters by regenerating it.
+  // Subset containing only 作縁墨結七八語刷美言霊 — regenerate it (Google Fonts
+  // css2 API with &text=) when a new project kanji is added.
   readFile(join(dir, "ShipporiMincho-Bold-subset.ttf")),
 ]);
 

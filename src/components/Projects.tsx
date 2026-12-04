@@ -15,6 +15,8 @@ import { countWord, projects, type Project } from "@/data/site";
 import TiltCard from "./TiltCard";
 import ProjectVisual from "./ProjectVisual";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import StatusBadge from "./StatusBadge";
 
 export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -218,6 +220,7 @@ function Panel({
           <div className="flex items-baseline gap-4">
             <span className="font-mono text-sm text-shu">{project.index}</span>
             <span className="font-mono text-xs uppercase tracking-[0.2em] text-muted">{project.category}</span>
+            {project.status !== "Live" && <StatusBadge status={project.status} />}
           </div>
           <h3 className="mt-3 font-display text-[clamp(2.6rem,4.6vw,4.5rem)] leading-none tracking-[-0.01em]">
             {project.title}
@@ -242,19 +245,30 @@ function Panel({
               </span>
             ))}
           </div>
-          <a
-            href={project.url}
-            target="_blank"
-            rel="noreferrer"
-            className="group mt-8 inline-flex items-center gap-2 border-b border-ink pb-1 text-sm font-medium transition-colors hover:border-shu hover:text-shu"
-          >
-            Visit {project.domain}
-            <ArrowUpRight
-              size={16}
-              aria-hidden
-              className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-            />
-          </a>
+          <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4">
+            <Link
+              href={`/projects/${project.slug}`}
+              className="group inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-medium text-paper transition-transform hover:-translate-y-0.5"
+            >
+              Read the case study
+              <span className="grid size-7 place-items-center rounded-full bg-shu text-white transition-transform duration-500 group-hover:translate-x-0.5">
+                <ArrowRight size={15} aria-hidden />
+              </span>
+            </Link>
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              className="group inline-flex items-center gap-2 border-b border-ink pb-1 text-sm font-medium transition-colors hover:border-shu hover:text-shu"
+            >
+              Visit {project.domain}
+              <ArrowUpRight
+                size={16}
+                aria-hidden
+                className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+              />
+            </a>
+          </div>
         </div>
 
         <motion.div

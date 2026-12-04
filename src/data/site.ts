@@ -38,6 +38,7 @@ export type Project = {
   visual: "flow" | "venue" | "quiz" | "cover" | "salon" | "spell";
   screenshot?: string; // real capture in /public/projects (2160 × 1418)
   mobileShot?: string; // real phone capture (780 × 1688)
+  status: "Live" | "Prototype" | "Early access";
 };
 
 export const projects: Project[] = [
@@ -58,7 +59,8 @@ export const projects: Project[] = [
       "Embeddable widget and Google Workspace mailboxes",
       "Bilingual product: English and Japanese",
     ],
-    stack: ["Next.js", "Supabase", "PostgreSQL", "WebRTC", "WebSockets", "OAuth2"],
+    stack: ["Next.js", "Supabase", "PostgreSQL", "WebRTC · SIP.js", "Asterisk", "Gmail API", "next-intl"],
+    status: "Live",
     accent: "#4f6bed",
     visual: "flow",
     screenshot: "/projects/musubiflow.jpg",
@@ -81,7 +83,8 @@ export const projects: Project[] = [
       "Day / night identity: work by day, unwind by night",
       "Event inquiries for meetups, launches and offsites",
     ],
-    stack: ["Next.js", "React", "Vercel", "Auth", "Booking flows"],
+    stack: ["Next.js", "React 19", "TypeScript", "Server Actions", "dnd-kit"],
+    status: "Prototype",
     accent: "#e09a3e",
     visual: "venue",
     screenshot: "/projects/nanahachi.jpg",
@@ -104,7 +107,8 @@ export const projects: Project[] = [
       "Server-driven, no sign-up required",
       "Clean, focused study interface",
     ],
-    stack: ["Server rendering", "Quiz engine", "SEO", "i18n content"],
+    stack: ["Next.js", "React 19", "TypeScript", "Server Actions", "Tailwind CSS"],
+    status: "Live",
     accent: "#5f9c6b",
     visual: "quiz",
     screenshot: "/projects/practice-nihongo.jpg",
@@ -127,7 +131,8 @@ export const projects: Project[] = [
       "Genre templates and commercial-use fonts",
       "Word search, maze and cryptogram generators",
     ],
-    stack: ["Canvas editor", "Print math", "PDF output", "Templates"],
+    stack: ["Next.js", "Fabric.js", "pdf-lib", "Supabase", "ONNX Runtime", "AWS Lightsail"],
+    status: "Live",
     accent: "#d9452b",
     visual: "cover",
     screenshot: "/projects/presswyn.jpg",
@@ -150,7 +155,8 @@ export const projects: Project[] = [
       "Treatment menu that links straight into booking",
       "Brand story told in English and Japanese",
     ],
-    stack: ["Next.js", "Vercel", "Email OTP sign-in", "Booking flows"],
+    stack: ["Next.js", "Supabase", "PostgreSQL", "Zod", "Email OTP", "Cloudflare Turnstile"],
+    status: "Live",
     accent: "#b8924f",
     visual: "salon",
     screenshot: "/projects/the-one-beauty.jpg",
@@ -173,7 +179,8 @@ export const projects: Project[] = [
       "Restore the world by speaking a place's name",
       "Voiced by VOICEVOX characters, with a speech fallback",
     ],
-    stack: ["VOICEVOX audio", "Web Speech API", "Code-drawn art", "Vercel"],
+    stack: ["Next.js", "Phaser 4", "Zustand", "VOICEVOX", "Vitest", "Playwright"],
+    status: "Early access",
     accent: "#cf3f2e",
     visual: "spell",
     screenshot: "/projects/kotodama.jpg",
