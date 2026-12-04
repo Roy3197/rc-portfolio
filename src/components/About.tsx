@@ -5,6 +5,7 @@ import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } f
 import { profile } from "@/data/site";
 import Reveal from "./Reveal";
 import { DeskArt } from "./illustrations";
+import LogoMark from "./LogoMark";
 
 export default function About() {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -25,10 +26,10 @@ export default function About() {
             <DeskArt className="w-full" />
             <motion.div
               aria-hidden
-              className="absolute -right-2 -top-6 grid size-20 place-items-center rounded-xl border-[3px] border-shu bg-paper font-jp text-3xl font-bold text-shu"
+              className="absolute -right-2 -top-6 size-20 rounded-[14%] bg-paper"
               style={reduce ? undefined : { rotate: sealRotate }}
             >
-              {profile.initials}
+              <LogoMark variant="stamp" className="size-full" />
             </motion.div>
           </div>
         </Reveal>

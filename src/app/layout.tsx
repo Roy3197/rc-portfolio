@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Geist, Geist_Mono, Instrument_Serif, Shippori_Mincho } from "next/font/google";
 import "./globals.css";
 import { profile } from "@/data/site";
@@ -24,9 +25,21 @@ const jp = Shippori_Mincho({
   preload: false,
 });
 
+const title = `${profile.name} — ${profile.role}`;
+
 export const metadata: Metadata = {
-  title: `${profile.name} — ${profile.role}`,
+  metadataBase: new URL(profile.siteUrl),
+  title,
   description: profile.intro,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: profile.name,
+    title,
+    description: profile.intro,
+  },
+  twitter: { card: "summary_large_image", title, description: profile.intro },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -44,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <RippleDefs />
         <InkIntro />
         {children}
+        <Analytics />
       </body>
     </html>
   );

@@ -2,6 +2,7 @@
 
 import { motion, useScroll, useSpring } from "motion/react";
 import { profile } from "@/data/site";
+import LogoMark from "./LogoMark";
 
 const links = [
   { href: "#work", label: "Work" },
@@ -25,9 +26,8 @@ export default function Nav() {
           href="#top"
           className="group flex items-center gap-3 rounded-full border border-line bg-paper/70 p-1.5 backdrop-blur-md sm:pr-4"
         >
-          <span className="grid size-8 place-items-center rounded-full bg-shu font-jp text-sm font-bold text-paper transition-transform duration-500 group-hover:rotate-[360deg]">
-            {profile.initials}
-          </span>
+          <LogoMark shape="circle" className="size-8 transition-transform duration-500 group-hover:rotate-[360deg]" />
+          <span className="sr-only sm:hidden">{profile.name}</span>
           <span className="hidden text-sm font-medium sm:inline">{profile.name}</span>
         </a>
         <ul className="flex items-center gap-1 rounded-full border border-line bg-paper/70 p-1 text-sm backdrop-blur-md">

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { animate, motion, useMotionTemplate, useMotionValue } from "motion/react";
 import { markIntroDone } from "@/lib/intro";
 import { profile } from "@/data/site";
+import LogoMark from "./LogoMark";
 
 // Brush strokes for 結 in a 100 × 100 box, in stroke order:
 // 糸 (thread) on the left, then 士 + 口 on the right.
@@ -117,12 +118,12 @@ export default function InkIntro() {
 
           {/* the hanko seal stamps down */}
           <motion.div
-            className="absolute -bottom-2 -right-6 grid size-16 place-items-center rounded-lg border-[3px] border-shu font-jp text-2xl font-bold text-shu sm:-right-10 sm:size-20 sm:text-3xl"
+            className="absolute -bottom-2 -right-6 size-16 sm:-right-10 sm:size-20"
             initial={{ opacity: 0, scale: 2.4, rotate: -24 }}
             animate={{ opacity: 1, scale: 1, rotate: -8 }}
             transition={{ delay: stampDelay, type: "spring", stiffness: 420, damping: 16 }}
           >
-            {profile.initials}
+            <LogoMark variant="stamp" className="size-full" />
           </motion.div>
 
           <motion.p
