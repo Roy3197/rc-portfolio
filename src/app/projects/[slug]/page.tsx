@@ -192,11 +192,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
                   <div className="mt-8 grid gap-8 md:grid-cols-[0.8fr_1.2fr]">
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">The problem</p>
-                      <p className="mt-3 leading-relaxed">{p.problem}</p>
+                      <p className="mt-3 leading-relaxed text-ink/80">{p.problem}</p>
                     </div>
                     <div>
                       <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-[var(--accent)]">The solution</p>
-                      <p className="mt-3 leading-relaxed text-muted">{p.solution}</p>
+                      <p className="mt-3 leading-relaxed">{p.solution}</p>
                     </div>
                   </div>
                 </article>
