@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import {
   motion,
   useMotionValue,
@@ -91,7 +91,15 @@ export default function Hero() {
 
   const textY = useTransform(p, [0, 1], [0, reduce ? 0 : -220]);
   const textOpacity = useTransform(p, [0, 0.5], [1, reduce ? 1 : 0]);
-  const textBlur = useTransform(p, [0, 0.5], ["blur(0px)", reduce ? "blur(0px)" : "blur(6px)"]);
+  // Animating a blur filter re-rasterises the whole text block every frame,
+  // which stutters on phones; there the copy just fades and lifts.
+  const blurOk = useRef(false);
+  useEffect(() => {
+    blurOk.current = window.matchMedia("(min-width: 768px) and (pointer: fine)").matches;
+  }, []);
+  const textBlur = useTransform(p, (v) =>
+    reduce || !blurOk.current ? "none" : `blur(${(Math.min(1, v / 0.5) * 6).toFixed(2)}px)`,
+  );
   const cueOpacity = useTransform(p, [0, 0.12], [1, 0]);
 
   // Pine bough: the closest layer, so it moves the most

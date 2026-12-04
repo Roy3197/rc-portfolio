@@ -174,6 +174,31 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
   );
 }
 
+/** Flat version of a block's front face, for the phone layout. */
+function SkillTile({ label, index }: { label: string; index: number }) {
+  const icon = toolIcons[label];
+  const brand = icon ? brandColor(icon) : null;
+  return (
+    <div
+      className="relative flex h-14 items-center gap-2.5 rounded-[10px] border border-white/10 pl-4 pr-3 font-display text-lg leading-tight text-ink"
+      style={{
+        background: `linear-gradient(160deg, ${mix("var(--card)", "white", 10)}, var(--card) 55%, ${mix("var(--card)", "black", 12)})`,
+        boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 3px rgb(0 0 0 / 0.25), 3px 0 0 var(--shu)`,
+      }}
+    >
+      <span className="absolute right-2 top-1 font-mono text-[9px] tracking-wider text-shu/80">
+        {String(index + 1).padStart(2, "0")}
+      </span>
+      {icon && (
+        <span className="grid shrink-0 place-items-center" style={{ color: brand ? mix(brand, "var(--ink)", 18) : undefined }}>
+          <ToolLogo name={label} size="1.1em" tinted />
+        </span>
+      )}
+      <span className="truncate">{label}</span>
+    </div>
+  );
+}
+
 function Sphere() {
   return (
     <div aria-hidden className="absolute grid size-[clamp(110px,19vw,230px)] place-items-center [transform:translateZ(0px)]">
@@ -247,8 +272,25 @@ export default function SkillRing() {
         </Reveal>
       </div>
 
+      {/* Phones: the ring is too wide to read and ~300 3D faces is heavy for a
+          mobile GPU, so show the sphere above a simple grid of tool tiles. */}
+      <div className="mt-14 px-4 md:hidden">
+        <Reveal className="relative mx-auto grid size-[110px] place-items-center">
+          <Sphere />
+        </Reveal>
+        <ul className="mx-auto mt-14 grid max-w-md grid-cols-2 gap-2.5">
+          {capabilities.map((c, i) => (
+            <li key={c} className="odd:last:col-span-2">
+              <Reveal delay={(i % 2) * 0.06} y={16}>
+                <SkillTile label={c} index={i} />
+              </Reveal>
+            </li>
+          ))}
+        </ul>
+      </div>
+
       <div
-        className="relative mx-auto mt-6 grid h-[clamp(340px,54vw,580px)] place-items-center [perspective:1100px] [transform-style:preserve-3d]"
+        className="relative mx-auto mt-6 hidden h-[clamp(340px,54vw,580px)] place-items-center [perspective:1100px] [transform-style:preserve-3d] md:grid"
         style={
           {
             "--r": "clamp(200px, 34vw, 470px)",

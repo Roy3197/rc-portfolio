@@ -164,7 +164,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
       {slices.length > 0 && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d]"
+          className="pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d] pointer-coarse:hidden"
         >
           {slices.map((sl, i) => {
             const [t, r, b, l] = sl.inset;
@@ -204,7 +204,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
 
       {/* spot illustration floating far in front of the card */}
       <div
-        className="pointer-events-none absolute -bottom-10 -left-6 w-[clamp(96px,11vw,150px)] sm:-left-12"
+        className="pointer-events-none absolute -bottom-6 -left-3 w-[68px] sm:-bottom-10 sm:-left-12 sm:w-[clamp(96px,11vw,150px)]"
         style={{ transform: "translateZ(110px)" }}
       >
         <div className="float drop-shadow-[0_24px_30px_rgb(0_0_0/0.25)]">
@@ -214,7 +214,7 @@ export default function ProjectVisual({ project }: { project: Project }) {
 
       {/* floating badge that pops out in 3D */}
       <div
-        className="absolute right-3 -top-7 flex items-center gap-2 rounded-2xl border border-line bg-paper px-3 py-2 shadow-xl sm:-right-6"
+        className="absolute right-3 -top-7 hidden items-center sm:flex gap-2 rounded-2xl border border-line bg-paper px-3 py-2 shadow-xl sm:-right-6"
         style={{ transform: "translateZ(70px)" }}
       >
         <span

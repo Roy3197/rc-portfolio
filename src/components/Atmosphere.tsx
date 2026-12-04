@@ -30,9 +30,16 @@ export default function Atmosphere() {
     let h = 0;
     let dpr = 1;
     const resize = () => {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      w = window.innerWidth;
-      h = window.innerHeight;
+      const nw = window.innerWidth;
+      const nh = window.innerHeight;
+      // On phones the address bar shows/hides while scrolling, which fires
+      // resize with a new height. Reallocating two full-screen canvases mid-
+      // scroll causes a hitch, so only grow, and only reset on a width change.
+      if (!finePointer && nw === w && nh <= h) return;
+      // Soft petals and glows don't need retina sharpness on a small GPU.
+      dpr = Math.min(finePointer ? 2 : 1.25, window.devicePixelRatio || 1);
+      w = nw;
+      h = nh;
       for (const c of [back, front]) {
         c.width = w * dpr;
         c.height = h * dpr;
@@ -47,7 +54,7 @@ export default function Atmosphere() {
     const rand = (a: number, b: number) => a + Math.random() * (b - a);
     const mobile = w < 768;
 
-    const stars: Star[] = Array.from({ length: mobile ? 70 : 160 }, () => ({
+    const stars: Star[] = Array.from({ length: mobile ? 60 : 160 }, () => ({
       x: Math.random(),
       y: Math.random(),
       r: rand(0.4, 1.5),
@@ -68,12 +75,12 @@ export default function Atmosphere() {
       tint: Math.random(),
       back,
     });
-    const petalCount = mobile ? 26 : 56;
+    const petalCount = mobile ? 18 : 56;
     const petals: Petal[] = Array.from({ length: petalCount }, (_, i) => newPetal(true, i < petalCount * 0.45));
 
     // ~45% of fireflies live on the back canvas (behind the page content):
     // smaller, dimmer, slower and with less scroll parallax, so they read as distant.
-    const flyCount = mobile ? 24 : 52;
+    const flyCount = mobile ? 16 : 52;
     const flies: Fly[] = Array.from({ length: flyCount }, (_, i) => {
       const back = i < flyCount * 0.45;
       return {

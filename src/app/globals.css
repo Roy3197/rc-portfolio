@@ -160,6 +160,12 @@ body {
 .paper-layer > svg {
   filter: drop-shadow(0 -5px 12px var(--layer-shadow));
 }
+/* Blur cost grows with the radius; phones get a tighter shadow that reads the same at that size */
+@media (max-width: 767px) {
+  .paper-layer > svg {
+    filter: drop-shadow(0 -3px 5px var(--layer-shadow));
+  }
+}
 
 /* ---------- Custom cursor ---------- */
 @media (pointer: fine) {

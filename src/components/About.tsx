@@ -35,7 +35,7 @@ export default function About() {
         </Reveal>
 
         <div>
-          <p ref={ref} className="font-display text-[clamp(1.9rem,3.6vw,3.4rem)] leading-[1.15] tracking-[-0.01em]">
+          <p ref={ref} className="font-display text-[clamp(1.55rem,3.6vw,3.4rem)] leading-[1.15] tracking-[-0.01em]">
             {words.map((w, i) => (
               <Word key={i} progress={scrollYProgress} range={[i / words.length, (i + 1) / words.length]} reduce={!!reduce}>
                 {w}

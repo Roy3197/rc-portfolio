@@ -203,8 +203,8 @@ function Panel({
   return (
     <div data-panel className={horizontal ? "shrink-0 [perspective:1800px]" : ""}>
       <motion.article
-        className={`relative isolate grid items-center gap-10 ${
-          horizontal ? "w-[min(1180px,82vw)] grid-cols-[0.9fr_1.25fr] [transform-style:preserve-3d]" : "lg:grid-cols-2"
+        className={`relative isolate grid items-center ${
+          horizontal ? "w-[min(1180px,82vw)] grid-cols-[0.9fr_1.25fr] gap-10 [transform-style:preserve-3d]" : "gap-16 lg:grid-cols-2 lg:gap-10"
         }`}
         style={horizontal ? { rotateY, z, opacity } : undefined}
       >
@@ -230,7 +230,8 @@ function Panel({
             {project.reading}
           </p>
           <p className="mt-6 max-w-md leading-relaxed">{project.summary}</p>
-          <ul className="mt-6 space-y-2 text-sm text-muted">
+          {/* on phones the highlights live in the case study, keeping each card to about a screen */}
+          <ul className="mt-6 space-y-2 text-sm text-muted max-sm:hidden">
             {project.highlights.map((h) => (
               <li key={h} className="flex gap-3">
                 <span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: project.accent }} />
@@ -273,12 +274,12 @@ function Panel({
 
         <motion.div
           style={horizontal ? { rotateY: cardRotate, ["--explode" as string]: explode } : undefined}
-          className="relative [transform-style:preserve-3d]"
+          className={`relative [transform-style:preserve-3d] ${horizontal ? "" : "max-lg:order-first"}`}
         >
           {/* soft accent glow behind the card */}
           <div
             aria-hidden
-            className="pointer-events-none absolute -inset-[12%] -z-10 rounded-full opacity-40 blur-3xl"
+            className="pointer-events-none absolute -inset-[12%] -z-10 rounded-full opacity-40 blur-3xl max-sm:hidden"
             style={{ background: `radial-gradient(closest-side, ${project.accent}, transparent)` }}
           />
           <a

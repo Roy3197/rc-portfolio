@@ -25,8 +25,11 @@ export default function Shoji({ kanji, seal, label, sub }: { kanji: string; seal
 
   if (reduce) return null;
 
+  // A full-screen backdrop blur is one of the most expensive things a phone
+  // GPU can be asked to repaint every frame, so small screens get a more
+  // opaque paper instead.
   const panel =
-    "absolute inset-y-0 w-1/2 overflow-hidden border-[#3b2a1e] backdrop-blur-[10px] [background-color:color-mix(in_oklab,var(--paper)_72%,transparent)]";
+    "absolute inset-y-0 w-1/2 overflow-hidden border-[#3b2a1e] [background-color:color-mix(in_oklab,var(--paper)_94%,transparent)] md:backdrop-blur-[10px] md:[background-color:color-mix(in_oklab,var(--paper)_72%,transparent)]";
   const lattice = {
     backgroundImage:
       "linear-gradient(90deg, rgb(59 42 30 / 0.85) 3px, transparent 3px), linear-gradient(rgb(59 42 30 / 0.85) 3px, transparent 3px)",
@@ -34,7 +37,7 @@ export default function Shoji({ kanji, seal, label, sub }: { kanji: string; seal
   };
 
   return (
-    <div ref={ref} aria-hidden className="relative h-[110svh]">
+    <div ref={ref} aria-hidden className="relative h-[75svh] md:h-[110svh]">
       <motion.div className="pointer-events-none fixed inset-0 z-[45]" style={{ visibility }}>
         <motion.div className={`${panel} left-0 border-r-[6px]`} style={{ x: left }}>
           <div className="absolute inset-0 opacity-70" style={lattice} />
