@@ -13,6 +13,8 @@ export type CaseStudy = {
 
 export const caseStudies: Record<string, CaseStudy> = {
   musubiflow: {
+    role: "Solo — front end, back end, SQL, Asterisk PBX, voice and email integrations, server setup, CI/CD, deployment, domain and SMTP. Built with Claude as an AI pair programmer.",
+    why: "A business needed live chat, phone calls and email handled in one place, and the existing tools were too expensive for what they needed — so I built one.",
     overview:
       "MusubiFlow puts every support channel — website chat, phone calls and email — into one workspace, and decides which agent should answer each conversation. It's multi-tenant, bilingual in English and Japanese, and lets agents take real phone calls in a browser tab with no desk phone or extra software.",
     built: [
@@ -69,6 +71,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   nanahachi: {
+    role: "Solo — front end, back end, data layer and deployment. Built with Claude as an AI pair programmer.",
+    why: "The owner of a coworking space in Makati asked me for a website and a booking system that could handle both sides of the business: work by day, bar by night.",
     overview:
       "NANAHACHI is a coworking space in Makati that turns into a live acoustic bar after dark. The project covers its public website plus two portals in one app: members reserve seats and carry a QR pass, while staff run seating, the menu, orders and the bill. The front end is complete and runs on a mock data layer, built to be swapped onto a real database.",
     built: [
@@ -117,6 +121,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   "practice-nihongo": {
+    role: "Solo — front end, back end, question bank, SEO and deployment. Built with Claude as an AI pair programmer.",
+    why: "I was studying for the JLPT myself and wanted free, quick practice I could fit into a five-minute break — so I built it.",
     overview:
       "PracticeNihongo is a free JLPT practice site: pick a level from N5 to N1, pick vocabulary, kanji or grammar, and answer as many questions as you like. Miss one and it explains why. There's no account and no setup — the point is to make a five-minute study break effortless.",
     built: [
@@ -160,6 +166,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   presswyn: {
+    role: "Solo — front end, canvas and PDF engine, back end, SQL, CI/CD, AWS server setup and deployment. Built with Claude as an AI pair programmer.",
+    why: "I wanted to self-publish on KDP, and working out cover dimensions by hand was painful. Even simple books like puzzle books meant paying for tools on other sites — so I built my own.",
     overview:
       "Presswyn is a browser toolkit for self-publishers on Amazon KDP. It works out the exact size of a paperback cover from trim, paper and page count, gives you a canvas editor with trim, bleed and safety guides drawn in, and generates print-ready puzzle book interiors — word search, mazes, cryptograms and word scrambles.",
     built: [
@@ -213,6 +221,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   "the-one-beauty": {
+    role: "Solo — front end, back end, SQL, booking system, SMTP email and deployment. Built with Claude as an AI pair programmer.",
+    why: "The salon asked me for a website where clients could reserve their treatments online.",
     overview:
       "The ONE Beauty is a Japanese-style beauty salon in Makati. Its site tells the brand story in English and Japanese, lists every treatment, and lets clients reserve in four short steps with no account — confirmed by a code sent to their email. Staff manage the day from their own portal, and every booking keeps a full audit trail.",
     built: [
@@ -262,6 +272,8 @@ export const caseStudies: Record<string, CaseStudy> = {
   },
 
   kotodama: {
+    role: "Solo — game design, front end, learning engine, voice pipeline, tests and CI. Built with Claude as an AI pair programmer.",
+    why: "Flashcards work, but games are fun. I wanted learning Japanese to feel like play — and I think kanji, vocabulary and grammar stick better when you use them to do something.",
     overview:
       "Kotodama is a game for learning Japanese built on one idea: words are spells. You catch kana by ear, compose them into words, and speak a place's name to bring its colour back. Zone 0 is playable now as a guest — free, with no ads and nothing to buy.",
     built: [
