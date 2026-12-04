@@ -11,7 +11,7 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { projects, type Project } from "@/data/site";
+import { countWord, projects, type Project } from "@/data/site";
 import TiltCard from "./TiltCard";
 import ProjectVisual from "./ProjectVisual";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -138,13 +138,13 @@ function Intro({ horizontal }: { horizontal: boolean }) {
         <span className="inline-block h-px w-10 bg-shu" /> Selected work
       </p>
       <h2 className="font-display text-[clamp(3rem,6vw,6rem)] leading-[0.95] tracking-[-0.02em]">
-        Four products,
+        {countWord(projects.length)} products,
         <br />
         <span className="italic text-shu">shipped</span> and live.
       </h2>
       <p className="mt-6 max-w-md leading-relaxed text-muted">
-        Realtime support, hospitality, language learning and self-publishing — each one designed, built
-        and launched end to end.
+        Realtime support, hospitality, beauty, language learning and self-publishing — each one designed,
+        built and launched end to end.
       </p>
       {horizontal && (
         <p className="mt-10 flex items-center gap-3 text-sm text-muted">

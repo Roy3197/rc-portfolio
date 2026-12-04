@@ -35,7 +35,7 @@ export type Project = {
   highlights: string[];
   stack: string[];
   accent: string; // CSS color used for the project's visual
-  visual: "flow" | "venue" | "quiz" | "cover";
+  visual: "flow" | "venue" | "quiz" | "cover" | "salon" | "spell";
   screenshot?: string; // real capture in /public/projects (2160 × 1418)
   mobileShot?: string; // real phone capture (780 × 1688)
 };
@@ -133,7 +133,57 @@ export const projects: Project[] = [
     screenshot: "/projects/presswyn.jpg",
     mobileShot: "/projects/presswyn-mobile.jpg",
   },
+  {
+    slug: "the-one-beauty",
+    index: "05",
+    title: "The ONE Beauty",
+    kanji: "美",
+    reading: "bi · beauty",
+    url: "https://the-one-beauty-rose.vercel.app",
+    domain: "the-one-beauty-rose.vercel.app",
+    category: "Salon website & booking",
+    summary:
+      "Website and booking system for a Japanese-style beauty salon in Makati — facial, whitening, slimming and hair-removal treatments, reserved online in four short steps.",
+    highlights: [
+      "Four-step online booking, no account needed",
+      "Passwordless “My reservations” with a 6-digit email code",
+      "Treatment menu that links straight into booking",
+      "Brand story told in English and Japanese",
+    ],
+    stack: ["Next.js", "Vercel", "Email OTP sign-in", "Booking flows"],
+    accent: "#b8924f",
+    visual: "salon",
+    screenshot: "/projects/the-one-beauty.jpg",
+    mobileShot: "/projects/the-one-beauty-mobile.jpg",
+  },
+  {
+    slug: "kotodama",
+    index: "06",
+    title: "Kotodama",
+    kanji: "言霊",
+    reading: "kotodama · the spirit of words",
+    url: "https://kotodama-snowy.vercel.app",
+    domain: "kotodama-snowy.vercel.app",
+    category: "Japanese learning game",
+    summary:
+      "A free, ad-free game for learning Japanese where words are spells: catch kana from glowing sprites, compose them into words, and speak a place's name to bring its colour back.",
+    highlights: [
+      "Catch kana by ear: hear a sound, pick its sprite",
+      "Compose kana into words — every word is a spell",
+      "Restore the world by speaking a place's name",
+      "Voiced by VOICEVOX characters, with a speech fallback",
+    ],
+    stack: ["VOICEVOX audio", "Web Speech API", "Code-drawn art", "Vercel"],
+    accent: "#cf3f2e",
+    visual: "spell",
+    screenshot: "/projects/kotodama.jpg",
+    mobileShot: "/projects/kotodama-mobile.jpg",
+  },
 ];
+
+const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"];
+/** "Six" for 6, falling back to digits past twelve. */
+export const countWord = (n: number) => WORDS[n] ?? String(n);
 
 export const capabilities = [
   "React.js",

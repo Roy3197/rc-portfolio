@@ -520,7 +520,71 @@ export function BookArt({ accent, className }: { accent: string; className?: str
   );
 }
 
-export const spotArt = { flow: KnotArt, venue: VenueArt, quiz: CardsArt, cover: BookArt };
+/** The ONE Beauty — the salon's oval standing mirror, with a twinkle of light. */
+export function MirrorArt({ accent, className }: { accent: string; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <Spot className={className}>
+      <circle cx="80" cy="80" r="70" style={{ fill: CARD }} />
+      {/* stand */}
+      <path d="M68 118 L56 146 M92 118 L104 146 M80 120 V146" />
+      <path d="M50 146 h60" />
+      {/* oval mirror in a gold frame */}
+      <ellipse cx="80" cy="72" rx="28" ry="44" style={{ fill: accent }} stroke="none" />
+      <ellipse cx="80" cy="72" rx="21" ry="36" style={{ fill: "var(--paper-2)" }} />
+      {/* reflection streaks */}
+      <path d="M68 52 l10 -10 M66 66 l20 -20" stroke={CARD} strokeWidth="3" />
+      <circle cx="80" cy="25" r="4" style={{ fill: accent }} stroke="none" />
+      {/* twinkle */}
+      <motion.path
+        d="M124 44 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 l9 -3 z"
+        style={{ fill: accent, originX: "124px", originY: "56px", transformBox: "view-box" }}
+        stroke="none"
+        animate={reduce ? undefined : { scale: [1, 0.6, 1], opacity: [1, 0.5, 1] }}
+        transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <path d="M36 98 l2 5 l5 2 l-5 2 l-2 5 l-2 -5 l-5 -2 l5 -2 z" style={{ fill: accent }} stroke="none" opacity="0.6" />
+    </Spot>
+  );
+}
+
+/** Kotodama — a glowing kana sprite rising in front of a torii-red sun. */
+export function SpellArt({ accent, className }: { accent: string; className?: string }) {
+  const reduce = useReducedMotion();
+  return (
+    <Spot className={className}>
+      <circle cx="80" cy="80" r="70" style={{ fill: CARD }} />
+      <circle cx="80" cy="66" r="40" style={{ fill: accent }} stroke="none" opacity="0.22" />
+      {/* torii crossbeams */}
+      <path d="M30 46 Q80 38 130 46" stroke={accent} strokeWidth="6" />
+      <path d="M40 58 H120" stroke={accent} strokeWidth="4" />
+      <path d="M52 46 V96 M108 46 V96" stroke={accent} strokeWidth="5" />
+      {/* the sprite carrying a kana */}
+      <motion.g
+        animate={reduce ? undefined : { y: [0, -5, 0] }}
+        transition={{ duration: 2.6, repeat: Infinity, ease: "easeInOut" }}
+      >
+        <circle cx="80" cy="100" r="30" stroke={accent} strokeOpacity="0.35" strokeDasharray="2 6" />
+        <circle cx="80" cy="100" r="22" style={{ fill: accent }} stroke="none" />
+        <text x="80" y="110" textAnchor="middle" fontSize="28" style={{ fill: "#fff", fontFamily: "var(--font-jp)", fontWeight: 700 }} stroke="none">
+          あ
+        </text>
+      </motion.g>
+      {/* drifting kana */}
+      <text x="34" y="128" fontSize="13" style={{ fill: accent, fontFamily: "var(--font-jp)" }} stroke="none" opacity="0.55">い</text>
+      <text x="120" y="132" fontSize="13" style={{ fill: accent, fontFamily: "var(--font-jp)" }} stroke="none" opacity="0.55">う</text>
+    </Spot>
+  );
+}
+
+export const spotArt = {
+  flow: KnotArt,
+  venue: VenueArt,
+  quiz: CardsArt,
+  cover: BookArt,
+  salon: MirrorArt,
+  spell: SpellArt,
+};
 
 /* ------------------------------------------------------------------ */
 /* About — desk scene                                                  */

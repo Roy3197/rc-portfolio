@@ -33,6 +33,16 @@ const SLICES: Record<string, { inset: [number, number, number, number]; z: numbe
     { inset: [23.4, 50.4, 58.8, 11.4], z: 48 }, // headline
     { inset: [22.6, 25.4, 45.7, 59.8], z: 34 }, // cover mock-up
   ],
+  "the-one-beauty": [
+    { inset: [0, 0, 88.7, 0], z: 18 }, // nav bar
+    { inset: [18.3, 66.7, 40.8, 2.8], z: 48 }, // "The ONE Beauty"
+    { inset: [23.3, 6.5, 23.5, 58.8], z: 30 }, // round mirror photo
+  ],
+  kotodama: [
+    { inset: [2.3, 82, 87.3, 1.9], z: 18 }, // logo plaque
+    { inset: [30.3, 41.9, 55.6, 43.1], z: 48 }, // 言霊 title
+    { inset: [47.1, 35.6, 25.6, 35.6], z: 34 }, // "Play as guest" card
+  ],
 };
 
 /** Ripple + RGB split on hover, driven through the shared #ripple SVG filter. */
@@ -232,6 +242,8 @@ function Screen({ project }: { project: Project }) {
       return <QuizScreen />;
     case "cover":
       return <CoverScreen />;
+    default:
+      return null; // newer projects always ship with real screenshots
   }
 }
 

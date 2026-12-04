@@ -52,7 +52,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: 18, fontSize: 28, color: colors.muted }}>
+        <div style={{ display: "flex", flexWrap: "wrap", maxWidth: 900, rowGap: 6, columnGap: 18, fontSize: 26, color: colors.muted }}>
           {projects.map((p, i) => (
             <div key={p.slug} style={{ display: "flex", gap: 18 }}>
               {i > 0 && <span style={{ color: colors.shu }}>·</span>}

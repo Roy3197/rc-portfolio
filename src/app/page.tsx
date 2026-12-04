@@ -6,6 +6,7 @@ import SkillRing from "@/components/SkillRing";
 import About from "@/components/About";
 import Shoji from "@/components/Shoji";
 import Contact from "@/components/Contact";
+import { countWord, projects } from "@/data/site";
 
 export default function Home() {
   return (
@@ -13,7 +14,7 @@ export default function Home() {
       <Nav />
       <main>
         <Hero />
-        <Shoji kanji="作品" seal="作" label="Selected work" sub="Four products · shipped and live" />
+        <Shoji kanji="作品" seal="作" label="Selected work" sub={`${countWord(projects.length)} products · shipped and live`} />
         <Projects />
         <div className="overflow-hidden py-16">
           <Marquee />
