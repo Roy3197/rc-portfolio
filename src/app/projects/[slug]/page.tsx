@@ -47,6 +47,11 @@ function Kicker({ n, children }: { n: string; children: ReactNode }) {
   );
 }
 
+// Everything on this page depends on the slug, so there's no URL-independent
+// shell worth showing first. Every case study is prerendered at build time
+// (generateStaticParams), so letting navigation wait for it costs almost nothing.
+export const instant = false;
+
 export default async function CaseStudyPage({ params }: PageProps<"/projects/[slug]">) {
   const { slug } = await params;
   const found = find(slug);
