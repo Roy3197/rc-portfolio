@@ -117,7 +117,12 @@ function RippleBox({ children, className }: { children: ReactNode; className?: s
   );
 }
 
-export default function ProjectVisual({ project }: { project: Project }) {
+/**
+ * scrollDriven: the parent sets --explode from scroll every frame (the phone
+ * card deck). Slices then follow it directly (no easing transition) and skip
+ * their drop-shadow, which would be re-rasterised on every frame.
+ */
+export default function ProjectVisual({ project, scrollDriven = false }: { project: Project; scrollDriven?: boolean }) {
   const style = { "--accent": project.accent } as CSSProperties;
   const Art = spotArt[project.visual];
   const slices = project.screenshot ? (SLICES[project.slug] ?? []) : [];
@@ -164,7 +169,9 @@ export default function ProjectVisual({ project }: { project: Project }) {
       {slices.length > 0 && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d] pointer-coarse:hidden"
+          className={`pointer-events-none absolute inset-x-px bottom-px aspect-[2160/1418] [transform-style:preserve-3d] ${
+            scrollDriven ? "" : "pointer-coarse:hidden"
+          }`}
         >
           {slices.map((sl, i) => {
             const [t, r, b, l] = sl.inset;
@@ -177,8 +184,10 @@ export default function ProjectVisual({ project }: { project: Project }) {
                   backgroundSize: "100% 100%",
                   clipPath: `inset(${t}% ${r}% ${b}% ${l}% round 6px)`,
                   transform: `translateZ(calc(var(--explode-now, 0) * ${sl.z}px))`,
-                  filter: `drop-shadow(0 calc(var(--explode-now, 0) * 8px) calc(var(--explode-now, 0) * 12px) rgb(0 0 0 / 0.3))`,
-                  transition: "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
+                  filter: scrollDriven
+                    ? undefined
+                    : `drop-shadow(0 calc(var(--explode-now, 0) * 8px) calc(var(--explode-now, 0) * 12px) rgb(0 0 0 / 0.3))`,
+                  transition: scrollDriven ? undefined : "transform 0.6s cubic-bezier(0.22, 1, 0.36, 1)",
                 }}
               />
             );

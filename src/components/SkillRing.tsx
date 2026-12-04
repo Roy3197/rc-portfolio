@@ -1,7 +1,15 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef, useState, type CSSProperties } from "react";
+import {
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
 import { capabilities } from "@/data/site";
 import Reveal from "./Reveal";
 import { ToolLogo, brandColor, toolIcons } from "./icons";
@@ -174,7 +182,132 @@ function SkillBlock({ label, index, angle }: { label: string; index: number; ang
   );
 }
 
-/** Flat version of a block's front face, for the phone layout. */
+/* ------------------------------------------------------------------------
+ * Phone drum: the ring turned on its side. Tiles wrap a horizontal axis like
+ * a slot-machine reel; scrolling rolls the next tool over the top toward you.
+ * The tile facing you lights up in its brand colour, and the 結 sphere sits
+ * inside the reel, glowing through the gaps between tiles. Front faces only
+ * (backs hidden), so it is ~13 3D layers instead of ~300.
+ * ---------------------------------------------------------------------- */
+const TILE_H = 54;
+const TILE_GAP = 16;
+
+function SkillDrum() {
+  const ref = useRef<HTMLDivElement>(null);
+  const n = capabilities.length;
+  const step = 360 / n;
+  const radius = (TILE_H / 2 + TILE_GAP / 2) / Math.tan((step / 2) * (Math.PI / 180));
+
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const p = useSpring(scrollYProgress, { stiffness: 140, damping: 26, mass: 0.35 });
+  const rot = useTransform(p, [0.04, 0.96], [0, -(n - 1) * step]);
+  const [active, setActive] = useState(0);
+  useMotionValueEvent(rot, "change", (r) => {
+    const a = Math.min(n - 1, Math.max(0, Math.round(-r / step)));
+    setActive((prev) => (prev === a ? prev : a));
+  });
+
+  return (
+    <div ref={ref} className="relative h-[230svh] md:hidden">
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden">
+        {/* warm light spilling out of the reel */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute left-1/2 top-1/2 size-[130vw] -translate-x-1/2 -translate-y-1/2 opacity-40"
+          style={{ background: "radial-gradient(closest-side, var(--shu), transparent 70%)" }}
+        />
+
+        <div className="relative w-full [perspective:900px]" style={{ height: radius * 2 + TILE_H }}>
+          <div className="absolute inset-0 grid place-items-center [transform-style:preserve-3d]">
+            <Sphere />
+            <motion.div className="absolute left-1/2 top-1/2 [transform-style:preserve-3d]" style={{ rotateX: rot }}>
+              {capabilities.map((c, i) => (
+                <DrumTile key={c} label={c} index={i} angle={i * step} radius={radius} rot={rot} step={step} />
+              ))}
+            </motion.div>
+          </div>
+        </div>
+
+        {/* which tool is facing you, and how far through the reel you are */}
+        <div className="mt-10 flex w-[min(78vw,360px)] items-center gap-4 font-mono text-[10px] uppercase tracking-[0.25em] text-muted">
+          <span className="tabular-nums text-shu">{String(active + 1).padStart(2, "0")}</span>
+          <span className="relative h-px flex-1 bg-line">
+            <motion.span className="absolute inset-0 origin-left bg-shu" style={{ scaleX: p }} />
+          </span>
+          <span className="tabular-nums">{String(n).padStart(2, "0")}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DrumTile({
+  label,
+  index,
+  angle,
+  radius,
+  rot,
+  step,
+}: {
+  label: string;
+  index: number;
+  angle: number;
+  radius: number;
+  rot: MotionValue<number>;
+  step: number;
+}) {
+  // signed angle from the front of the drum, in degrees (-180..180)
+  const offset = useTransform(rot, (r) => ((((angle + r) % 360) + 540) % 360) - 180);
+  const lit = useTransform(offset, (d) => Math.max(0, 1 - Math.abs(d) / step));
+  // tiles curving away from you fall into shadow
+  const shade = useTransform(offset, (d) => Math.min(0.75, (1 - Math.cos((d * Math.PI) / 180)) * 0.9));
+  const icon = toolIcons[label];
+  const brand = icon ? brandColor(icon) : null;
+
+  return (
+    <div
+      className="absolute [backface-visibility:hidden]"
+      style={{
+        width: "min(78vw, 360px)",
+        height: TILE_H,
+        left: "calc(min(78vw, 360px) / -2)",
+        top: -TILE_H / 2,
+        transform: `rotateX(${angle}deg) translateZ(${radius}px)`,
+      }}
+    >
+      <div
+        className="relative flex size-full items-center gap-3 rounded-[10px] border border-white/10 pl-5 pr-4 font-display text-[1.35rem] leading-none text-muted"
+        style={{
+          background: `linear-gradient(160deg, ${mix("var(--card)", "white", 10)}, var(--card) 55%, ${mix("var(--card)", "black", 12)})`,
+          boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -2px 3px rgb(0 0 0 / 0.25)",
+        }}
+      >
+        <span className="absolute right-3 top-1.5 font-mono text-[9px] tracking-wider text-shu/80">
+          {String(index + 1).padStart(2, "0")}
+        </span>
+        {icon && <ToolLogo name={label} size="1em" />}
+        <span className="truncate">{label}</span>
+
+        {/* lit state: brand-coloured logo, bright label and a vermilion rim */}
+        <motion.div
+          aria-hidden
+          className="absolute inset-0 flex items-center gap-3 rounded-[10px] border border-shu pl-5 pr-4 text-ink"
+          style={{ opacity: lit, boxShadow: `0 0 28px -6px ${mix("var(--shu)", "transparent", 30)}` }}
+        >
+          {icon && (
+            <span className="grid shrink-0 place-items-center" style={{ color: brand ? mix(brand, "var(--ink)", 18) : undefined }}>
+              <ToolLogo name={label} size="1em" tinted />
+            </span>
+          )}
+          <span className="truncate">{label}</span>
+        </motion.div>
+        <motion.div aria-hidden className="absolute inset-0 rounded-[10px] bg-black" style={{ opacity: shade }} />
+      </div>
+    </div>
+  );
+}
+
+/** Flat version of a block's front face, for the reduced-motion phone layout. */
 function SkillTile({ label, index }: { label: string; index: number }) {
   const icon = toolIcons[label];
   const brand = icon ? brandColor(icon) : null;
@@ -260,7 +393,8 @@ export default function SkillRing() {
   const step = 360 / n;
 
   return (
-    <section ref={ref} className="relative overflow-hidden py-28 sm:py-36">
+    // overflow-clip (not hidden) so the phone drum's sticky stage still pins to the viewport
+    <section ref={ref} className="relative overflow-clip py-28 sm:py-36">
       <div className="mx-auto max-w-7xl px-4 sm:px-8">
         <Reveal>
           <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted">
@@ -273,8 +407,10 @@ export default function SkillRing() {
       </div>
 
       {/* Phones: the ring is too wide to read and ~300 3D faces is heavy for a
-          mobile GPU, so show the sphere above a simple grid of tool tiles. */}
-      <div className="mt-14 px-4 md:hidden">
+          mobile GPU, so the ring turns 90° into a scroll-driven drum. */}
+      {!reduce && <SkillDrum />}
+      {/* reduced motion: a still grid of tool tiles */}
+      <div className={`mt-14 px-4 md:hidden ${reduce ? "" : "hidden"}`}>
         <Reveal className="relative mx-auto grid size-[110px] place-items-center">
           <Sphere />
         </Reveal>

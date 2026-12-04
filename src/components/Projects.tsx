@@ -18,11 +18,31 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import StatusBadge from "./StatusBadge";
 
+/** Each project's accent as [r, g, b], for blending the background "colour world". */
+const ACCENTS = projects.map((p) => {
+  const n = parseInt(p.accent.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+});
+
+/** Weighted blend of the project accents, as a CSS colour. */
+function blendAccents(weight: (i: number) => number, alpha: number) {
+  let r = 0, g = 0, b = 0, wsum = 0;
+  ACCENTS.forEach((a, i) => {
+    const w = weight(i);
+    if (w <= 0) return;
+    r += a[0] * w; g += a[1] * w; b += a[2] * w; wsum += w;
+  });
+  if (!wsum) return "rgb(0 0 0 / 0)";
+  return `rgb(${(r / wsum) | 0} ${(g / wsum) | 0} ${(b / wsum) | 0} / ${(alpha * Math.min(1, wsum)).toFixed(3)})`;
+}
+
 export default function Projects() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const [horizontal, setHorizontal] = useState(false);
+  // Below the desktop gallery breakpoint the work is shown as a stacking card deck.
+  const [deck, setDeck] = useState(false);
   const [distance, setDistance] = useState(0);
   const distanceMV = useMotionValue(0);
   // Scroll progress (0–1) at which each panel is centred, and how much
@@ -36,6 +56,7 @@ export default function Projects() {
       const track = trackRef.current;
       const on = mq.matches && !reduce;
       setHorizontal(on);
+      setDeck(!mq.matches && !reduce);
       const d = on && track ? Math.max(0, track.scrollWidth - window.innerWidth) : 0;
       setDistance(d);
       distanceMV.set(d);
@@ -66,23 +87,11 @@ export default function Projects() {
   const x = useTransform(() => -progress.get() * distanceMV.get());
 
   // "Colour world": blend each project's accent by how centred it is.
-  const accents = projects.map((p) => {
-    const n = parseInt(p.accent.slice(1), 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  });
   const world = useTransform(() => {
     const c = centersMV.get();
     const s = spanMV.get();
     const pr = progress.get();
-    let r = 0, g = 0, b = 0, wsum = 0;
-    accents.forEach((a, i) => {
-      if (c[i] === undefined || !s) return;
-      const w = Math.max(0, 1 - Math.abs((pr - c[i]) / s) * 1.1);
-      r += a[0] * w; g += a[1] * w; b += a[2] * w; wsum += w;
-    });
-    if (!wsum) return "rgb(0 0 0 / 0)";
-    const strength = Math.min(1, wsum);
-    return `rgb(${(r / wsum) | 0} ${(g / wsum) | 0} ${(b / wsum) | 0} / ${(0.55 * strength).toFixed(3)})`;
+    return blendAccents((i) => (c[i] === undefined || !s ? 0 : 1 - Math.abs((pr - c[i]) / s) * 1.1), 0.55);
   });
   const worldBg = useMotionTemplate`radial-gradient(60% 75% at 68% 52%, ${world}, transparent 72%), radial-gradient(40% 50% at 12% 88%, ${world}, transparent 70%)`;
 
@@ -105,18 +114,23 @@ export default function Projects() {
           style={{ x }}
         >
           <Intro horizontal={horizontal} />
-          {projects.map((p, i) => (
-            <Panel
-              key={p.slug}
-              project={p}
-              i={i}
-              progress={progress}
-              centers={centersMV}
-              span={spanMV}
-              horizontal={horizontal}
-            />
-          ))}
-          <Outro horizontal={horizontal} />
+          {deck ? (
+            <Deck />
+          ) : (
+            projects.map((p, i) => (
+              <Panel
+                key={p.slug}
+                project={p}
+                i={i}
+                progress={progress}
+                centers={centersMV}
+                span={spanMV}
+                horizontal={horizontal}
+              />
+            ))
+          )}
+          {/* in the deck, the outro is the final card */}
+          {!deck && <Outro horizontal={horizontal} />}
         </motion.div>
 
         {horizontal && (
@@ -298,5 +312,239 @@ function Panel({
         </motion.div>
       </motion.article>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------------
+ * Phone / tablet: a stacking card deck.
+ * Every card pins below the nav; the next one slides up over it while the
+ * pinned card shrinks back and darkens. As a card slides in, pieces of its
+ * screenshot lift off in 3D and settle once it has pinned, and the
+ * background blends to the accent of the card on top.
+ * Only transforms and opacity change per frame, which phones composite cheaply.
+ * ---------------------------------------------------------------------- */
+
+/** Pin line below the nav, and the extra offset per card so the stack's edges peek out. */
+const STICK = 76;
+const PEEK = 8;
+/** The projects plus a closing "What's next?" card. */
+const DECK_COUNT = projects.length + 1;
+const CARD_H = `calc(100svh - ${STICK + 26 + (DECK_COUNT - 1) * PEEK}px)`;
+
+function Deck() {
+  const ref = useRef<HTMLDivElement>(null);
+  const top = useMotionValue(0);
+  const slot = useMotionValue(1);
+  const vh = useMotionValue(800);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      top.set(el.getBoundingClientRect().top + window.scrollY);
+      slot.set(el.offsetHeight / DECK_COUNT);
+      vh.set(window.innerHeight);
+    };
+    measure();
+    // anything above the deck changing height moves it, so watch the whole page
+    const ro = new ResizeObserver(measure);
+    ro.observe(document.body);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [top, slot, vh]);
+
+  const { scrollY } = useScroll();
+  // Fractional deck position: i when card i reaches the pin line.
+  const s = useTransform(() => (scrollY.get() - top.get() + STICK) / slot.get());
+  const world = useTransform(() => {
+    const v = s.get();
+    return blendAccents((i) => 1 - Math.abs(v - i), 0.5);
+  });
+  const worldBg = useMotionTemplate`radial-gradient(85% 55% at 50% 40%, ${world}, transparent 75%)`;
+
+  return (
+    <div ref={ref} className="relative mx-auto w-full max-w-xl">
+      {/* full-width colour wash that stays on screen for the length of the deck */}
+      <motion.div
+        aria-hidden
+        className="pointer-events-none sticky top-0 -mb-[100svh] ml-[calc(50%-50vw)] h-svh w-screen"
+        style={{ background: worldBg }}
+      />
+      {projects.map((p, i) => (
+        <DeckCard key={p.slug} project={p} i={i} s={s} slot={slot} vh={vh} />
+      ))}
+      <DeckCard i={projects.length} s={s} slot={slot} vh={vh} />
+    </div>
+  );
+}
+
+function DeckCard({
+  project,
+  i,
+  s,
+  slot,
+  vh,
+}: {
+  /** omitted for the closing "What's next?" card */
+  project?: Project;
+  i: number;
+  s: MotionValue<number>;
+  slot: MotionValue<number>;
+  vh: MotionValue<number>;
+}) {
+  const last = i === DECK_COUNT - 1;
+  const pin = STICK + i * PEEK;
+
+  // 0 → 1 while the next card slides over this one
+  const cover = useTransform(s, (v) => (last ? 0 : Math.min(1, Math.max(0, v - i))));
+  const scale = useTransform(cover, [0, 1], [1, 0.9]);
+  const dim = useTransform(cover, [0, 1], [0, 0.62]);
+
+  // 0 when the card's top enters at the bottom of the screen, 1 once it has pinned
+  const enter = useTransform(() => {
+    const y = STICK + (i - s.get()) * slot.get(); // where the card's top would be if it didn't pin
+    const travel = Math.max(1, vh.get() - pin);
+    return Math.min(1, Math.max(0, 1 - (y - pin) / travel));
+  });
+  // pieces lift off on the way in, peak mid-slide, and settle as the card lands
+  const explode = useTransform(enter, [0, 0.5, 0.88, 1], [0, 1, 0.3, 0]);
+
+  return (
+    <div data-panel className="sticky" style={{ top: pin, height: `calc(100svh - ${STICK}px)` }}>
+      <motion.article
+        className="relative flex max-h-[700px] flex-col rounded-[28px] border border-line bg-card p-4 pb-6 shadow-[0_-18px_40px_-24px_rgb(0_0_0/0.6)]"
+        style={{ height: CARD_H, scale, transformOrigin: "50% 0%" }}
+      >
+        {/* accent hairline along the top edge */}
+        <span
+          aria-hidden
+          className="absolute inset-x-10 top-0 h-px"
+          style={{ background: `linear-gradient(90deg, transparent, ${project?.accent ?? "var(--shu)"}, transparent)` }}
+        />
+        {project ? <ProjectFace project={project} explode={explode} /> : <NextFace />}
+
+        {/* darkens the card as the next one covers it */}
+        <motion.div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[inherit] bg-black"
+          style={{ opacity: dim }}
+        />
+      </motion.article>
+    </div>
+  );
+}
+
+function ProjectFace({ project, explode }: { project: Project; explode: MotionValue<number> }) {
+  return (
+    <>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute bottom-2 right-4 select-none font-jp text-[7rem] font-bold leading-none opacity-[0.06]"
+          >
+            {project.kanji}
+          </span>
+
+          <motion.div className="[perspective:1100px]" style={{ ["--explode" as string]: explode }}>
+            <a
+              href={project.url}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open ${project.title} (${project.domain})`}
+              className="block"
+            >
+              <ProjectVisual project={project} scrollDriven />
+            </a>
+          </motion.div>
+
+          <div className="relative mt-auto pt-5">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
+              <span className="font-mono text-sm text-shu">{project.index}</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">{project.category}</span>
+              {project.status !== "Live" && <StatusBadge status={project.status} />}
+            </div>
+            <h3 className="mt-2 font-display text-[clamp(2.3rem,10vw,3.4rem)] leading-none tracking-[-0.01em]">
+              {project.title}
+            </h3>
+            <p className="mt-1.5 font-jp text-xs text-muted [@media(max-height:720px)]:hidden">
+              <span className="mr-2 text-ink">{project.kanji}</span>
+              {project.reading}
+            </p>
+            <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/85 [@media(min-height:760px)]:line-clamp-3">{project.summary}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <Link
+                href={`/projects/${project.slug}`}
+                className="group inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-medium text-paper"
+              >
+                Read the case study
+                <span className="grid size-7 place-items-center rounded-full bg-shu text-white">
+                  <ArrowRight size={15} aria-hidden />
+                </span>
+              </Link>
+              <a
+                href={project.url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 border-b border-ink pb-0.5 text-sm font-medium"
+              >
+                Visit site
+                <ArrowUpRight size={15} aria-hidden />
+              </a>
+            </div>
+          </div>
+    </>
+  );
+}
+
+/** Closing card: an empty, dashed browser window waiting for the next project. */
+function NextFace() {
+  const next = String(projects.length + 1).padStart(2, "0");
+  return (
+    <>
+      <div className="overflow-hidden rounded-[20px] border border-dashed border-ink/25">
+        <div className="flex items-center gap-2 border-b border-dashed border-ink/20 px-4 py-3">
+          {[0, 1, 2].map((d) => (
+            <span key={d} className="size-2.5 rounded-full border border-ink/30" />
+          ))}
+          <span className="ml-3 flex-1 truncate rounded-md border border-dashed border-ink/20 px-3 py-1 text-center font-mono text-[10px] text-muted">
+            project-{next}
+            <span className="ml-px inline-block h-[1.1em] w-px translate-y-[2px] animate-pulse bg-shu" />
+          </span>
+        </div>
+        <div
+          className="relative grid aspect-[2160/1418] place-items-center"
+          style={{
+            backgroundImage:
+              "linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
+            backgroundPosition: "center",
+          }}
+        >
+          <span className="float font-jp text-[clamp(6rem,30vw,9rem)] font-bold leading-none text-stroke">次</span>
+        </div>
+      </div>
+
+      <div className="relative mt-auto pt-5">
+        <div className="flex items-baseline gap-3">
+          <span className="font-mono text-sm text-shu">{next}</span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">Up next</span>
+        </div>
+        <h3 className="mt-2 font-display text-[clamp(2.3rem,10vw,3.4rem)] leading-none tracking-[-0.01em]">
+          What&apos;s next?
+        </h3>
+        <p className="mt-3 text-sm leading-relaxed text-ink/85">Number {next} is still a blank page.</p>
+        <a
+          href="#contact"
+          className="mt-4 inline-flex items-center gap-2 rounded-full bg-ink py-2 pl-5 pr-2 text-sm font-medium text-paper"
+        >
+          Let&apos;s build it together
+          <span className="grid size-7 place-items-center rounded-full bg-shu text-white">
+            <ArrowRight size={15} aria-hidden />
+          </span>
+        </a>
+      </div>
+    </>
   );
 }
