@@ -80,34 +80,63 @@ export default function Cursor() {
         const dy = e.clientY - (r.top + r.height / 2);
         m.style.transform = `translate(${dx * 0.28}px, ${dy * 0.38}px)`;
       }
+      wake();
     };
     const onLeave = () => {
       visible = false;
       root.dataset.cursorVisible = "false";
       releaseMagnet();
     };
-    const onDown = () => (targetScale *= 0.8);
+    const onDown = () => {
+      targetScale *= 0.8;
+      wake();
+    };
     // content moves under a still pointer while scrolling, so re-check the target
     const onScroll = () => {
-      if (visible) setState(document.elementFromPoint(pos.x, pos.y));
+      if (!visible) return;
+      setState(document.elementFromPoint(pos.x, pos.y));
+      recheckUntil = performance.now() + 600;
+      wake();
     };
-    const onUp = (e: PointerEvent) => setState(e.target as Element);
+    const onUp = (e: PointerEvent) => {
+      setState(e.target as Element);
+      wake();
+    };
 
+    // The loop sleeps once the ring has caught up with the pointer, and wakes
+    // on pointer input or scroll.
     let raf = 0;
     let frames = 0;
+    // Smoothed scroll (Lenis, springs) keeps content gliding under a still
+    // pointer briefly after the last scroll event, so keep re-checking until then.
+    let recheckUntil = 0;
     const tick = () => {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       // animated content (e.g. the horizontal gallery) can glide under a still pointer
       if (visible && ++frames % 8 === 0) setState(document.elementFromPoint(pos.x, pos.y));
       const k = reduce ? 1 : 0.18;
       ringPos.x += (pos.x - ringPos.x) * k;
       ringPos.y += (pos.y - ringPos.y) * k;
       scale += (targetScale - scale) * 0.2;
+      const settled =
+        Math.abs(pos.x - ringPos.x) < 0.1 &&
+        Math.abs(pos.y - ringPos.y) < 0.1 &&
+        Math.abs(targetScale - scale) < 0.002 &&
+        performance.now() > recheckUntil;
+      if (settled) {
+        ringPos.x = pos.x;
+        ringPos.y = pos.y;
+        scale = targetScale;
+      }
       dot.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`;
       ring.style.transform = `translate3d(${ringPos.x}px, ${ringPos.y}px, 0) translate(-50%, -50%) scale(${scale})`;
       label.style.transform = `scale(${(1 / Math.max(scale, 0.01)).toFixed(3)})`;
+      if (!settled) raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    wake();
 
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("pointerdown", onDown);

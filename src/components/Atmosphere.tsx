@@ -27,6 +27,33 @@ export default function Atmosphere() {
     let w = 0;
     let h = 0;
     let dpr = 1;
+
+    // Loop state. The loop sleeps (no rAF scheduled) whenever there is
+    // nothing to draw, and wakes on pointer movement, scroll, resize,
+    // theme change or the tab becoming visible.
+    let raf = 0;
+    let cleared = true; // both canvases are currently blank
+    let idleFrames = 0;
+
+    // A firefly glow is the same radial gradient every frame, only its alpha
+    // changes. Render it once per size and stamp it with drawImage +
+    // globalAlpha instead of building ~50 gradients per frame.
+    const makeGlow = (r: number) => {
+      const c = document.createElement("canvas");
+      const s = Math.max(2, Math.ceil(r * 2 * dpr));
+      c.width = c.height = s;
+      const g = c.getContext("2d")!;
+      const grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+      grd.addColorStop(0, "rgba(255, 236, 150, 1)");
+      grd.addColorStop(0.25, "rgba(214, 240, 120, 0.55)");
+      grd.addColorStop(1, "rgba(214, 240, 120, 0)");
+      g.fillStyle = grd;
+      g.fillRect(0, 0, s, s);
+      return c;
+    };
+    let glowFront = makeGlow(14);
+    let glowBack = makeGlow(8);
+
     const resize = () => {
       const nw = window.innerWidth;
       const nh = window.innerHeight;
@@ -46,6 +73,10 @@ export default function Atmosphere() {
       }
       bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      glowFront = makeGlow(14);
+      glowBack = makeGlow(8);
+      cleared = true; // resizing a canvas blanks it
+      wake();
     };
     resize();
 
@@ -84,6 +115,7 @@ export default function Atmosphere() {
       pointer.y = e.clientY;
       pointer.active = true;
       if (finePointer) trail.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      wake();
     };
     const onLeave = () => {
       pointer.active = false;
@@ -96,6 +128,7 @@ export default function Atmosphere() {
     const onScroll = () => {
       scrollDelta += window.scrollY - lastScroll;
       lastScroll = window.scrollY;
+      wake();
     };
 
     window.addEventListener("resize", resize);
@@ -115,23 +148,46 @@ export default function Atmosphere() {
       return [(dx / d) * f - (dy / d) * f * 0.6, (dy / d) * f + (dx / d) * f * 0.6];
     };
 
-    let raf = 0;
     let shown = true;
-    let running = true;
     let time = 0;
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      if (!running) return;
+
+    function wake() {
+      idleFrames = 0;
+      if (!raf && !document.hidden) raf = requestAnimationFrame(tick);
+    }
+
+    function tick() {
+      raf = 0;
       time += 1;
       const night = skyState.night;
-      // By day nothing is drawn on phones (no cursor trail); take both
-      // full-screen canvases out of compositing instead of clearing them.
-      const show = finePointer || night > 0.02;
-      if (show !== shown) {
-        shown = show;
-        back.style.display = front.style.display = show ? "" : "none";
+      const now = performance.now();
+      while (trail.length && now - trail[0].t > 380) trail.shift();
+
+      // Nothing to draw: by day with no ink trail. Keep ticking a few frames
+      // (TimeOfDay may update skyState later in this same frame), then clear
+      // once and sleep until something wakes the loop.
+      if (night <= 0.02 && trail.length === 0) {
+        scrollDelta = 0;
+        if (!cleared) {
+          bctx.clearRect(0, 0, w, h);
+          fctx.clearRect(0, 0, w, h);
+          cleared = true;
+        }
+        // On phones also take both full-screen canvases out of compositing.
+        if (!finePointer && shown) {
+          shown = false;
+          back.style.display = front.style.display = "none";
+        }
+        if (++idleFrames < 3) raf = requestAnimationFrame(tick);
+        return;
       }
-      if (!show) return;
+      idleFrames = 0;
+      cleared = false;
+      if (!shown) {
+        shown = true;
+        back.style.display = front.style.display = "";
+      }
+      raf = requestAnimationFrame(tick);
       const sd = scrollDelta;
       scrollDelta = 0;
 
@@ -171,24 +227,16 @@ export default function Atmosphere() {
           if (f.y < -20) f.y = h + 20;
           if (f.y > h + 20) f.y = -20;
           const pulse = 0.35 + 0.65 * Math.max(0, Math.sin(time * 0.04 + f.phase));
-          const a = night * pulse * (f.back ? 0.6 : 1);
-          const grd = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, radius);
-          grd.addColorStop(0, `rgba(255, 236, 150, ${a})`);
-          grd.addColorStop(0.25, `rgba(214, 240, 120, ${a * 0.55})`);
-          grd.addColorStop(1, "rgba(214, 240, 120, 0)");
-          ctx.fillStyle = grd;
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, radius, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = night * pulse * (f.back ? 0.6 : 1);
+          ctx.drawImage(f.back ? glowBack : glowFront, f.x - radius, f.y - radius, radius * 2, radius * 2);
         }
+        fctx.globalAlpha = bctx.globalAlpha = 1;
         fctx.globalCompositeOperation = "source-over";
         bctx.globalCompositeOperation = "source-over";
       }
 
       // ink trail: tapered brush stroke fading over 380ms
       if (finePointer) {
-        const now = performance.now();
-        while (trail.length && now - trail[0].t > 380) trail.shift();
         if (trail.length > 1) {
           const [r, g, b] = skyState.ink;
           fctx.lineCap = "round";
@@ -206,16 +254,22 @@ export default function Atmosphere() {
           }
         }
       }
-    };
-    raf = requestAnimationFrame(tick);
+    }
+    wake();
 
     const onVis = () => {
-      running = !document.hidden;
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      } else wake();
     };
     document.addEventListener("visibilitychange", onVis);
+    const themeMq = window.matchMedia("(prefers-color-scheme: dark)");
+    themeMq.addEventListener("change", wake);
 
     return () => {
       cancelAnimationFrame(raf);
+      themeMq.removeEventListener("change", wake);
       window.removeEventListener("resize", resize);
       window.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
