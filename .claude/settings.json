@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell($d=\"C:\\\\Users\\\\INTELN~1\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\s\\\\972192697647\\\\scratchpad\"; node \"$d\\\\shot.mjs\" \"C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe\" https://practice-nihongo.online \"$d\\\\mobile.png\"; Get-Item \"$d\\\\mobile.png\" | select Length,LastWriteTime)"
+    ]
+  }
+}

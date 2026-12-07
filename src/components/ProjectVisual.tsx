@@ -24,9 +24,9 @@ const SLICES: Record<string, { inset: [number, number, number, number]; z: numbe
     { inset: [14.3, 7.5, 9.3, 52], z: 30 }, // venue photo
   ],
   "practice-nihongo": [
-    { inset: [0, 0, 93, 0], z: 18 }, // nav bar
-    { inset: [11.2, 23.5, 66.8, 23.5], z: 48 }, // headline
-    { inset: [45.6, 7.6, 30.2, 7.6], z: 34 }, // JLPT level cards
+    { inset: [0, 0, 90.8, 0], z: 18 }, // nav bar
+    { inset: [29.2, 47.6, 29.8, 2.8], z: 48 }, // "Master the JLPT, one question at a time."
+    { inset: [34.4, 2.8, 17, 56.6], z: 34 }, // "Try one now" quiz card
   ],
   presswyn: [
     { inset: [0, 0, 93.5, 0], z: 18 }, // nav bar
@@ -122,7 +122,16 @@ function RippleBox({ children, className }: { children: ReactNode; className?: s
  * translateZ layers across stacked sticky cards, so pieces of one card bleed
  * through the next; the deck renders a plain 2D visual instead.
  */
-export default function ProjectVisual({ project, flat = false }: { project: Project; flat?: boolean }) {
+export default function ProjectVisual({
+  project,
+  flat = false,
+  eager = false,
+}: {
+  project: Project;
+  flat?: boolean;
+  /** Load the screenshot immediately: set where it's the page's LCP image. */
+  eager?: boolean;
+}) {
   const style = { "--accent": project.accent } as CSSProperties;
   const Art = spotArt[project.visual];
   const slices = project.screenshot && !flat ? (SLICES[project.slug] ?? []) : [];
@@ -150,6 +159,7 @@ export default function ProjectVisual({ project, flat = false }: { project: Proj
                 alt={`${project.title} homepage`}
                 fill
                 sizes="(min-width: 1024px) 680px, 92vw"
+                loading={eager ? "eager" : "lazy"}
                 className="object-cover object-top"
               />
               {/* the page dims a little while its pieces are lifted out */}

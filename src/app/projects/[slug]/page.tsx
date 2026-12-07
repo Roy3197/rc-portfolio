@@ -148,7 +148,7 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
                 style={{ background: `radial-gradient(closest-side, ${project.accent}, transparent)` }}
               />
               <a href={project.url} target="_blank" rel="noreferrer" data-cursor="Visit" aria-label={`Open ${project.title}`} className="block">
-                <ProjectVisual project={project} />
+                <ProjectVisual project={project} eager />
               </a>
             </div>
           </Reveal>
