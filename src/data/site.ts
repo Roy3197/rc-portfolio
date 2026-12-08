@@ -171,8 +171,8 @@ export const projects: Project[] = [
     title: "Kotodama",
     kanji: "言霊",
     reading: "kotodama · the spirit of words",
-    url: "https://kotodama-snowy.vercel.app",
-    domain: "kotodama-snowy.vercel.app",
+    url: "https://playkotodama.online",
+    domain: "playkotodama.online",
     category: "Japanese learning game",
     summary:
       "A free, ad-free game for learning Japanese where words are spells: catch kana from glowing sprites, compose them into words, and speak a place's name to bring its colour back.",
