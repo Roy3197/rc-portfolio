@@ -156,11 +156,11 @@ function Intro({ horizontal }: { horizontal: boolean }) {
       <h2 className="font-display text-[clamp(3rem,6vw,6rem)] leading-[0.95] tracking-[-0.02em]">
         {countWord(projects.length)} products,
         <br />
-        <span className="italic text-shu">shipped</span> and live.
+        built <span className="italic text-shu">end to end</span>.
       </h2>
       <p className="mt-6 max-w-md leading-relaxed text-muted">
-        Realtime support, hospitality, beauty, language learning and self-publishing — each one designed,
-        built and launched end to end.
+        Each one taken from a first sketch to working software — the database, the APIs and the interface
+        people actually use.
       </p>
       {horizontal && (
         <p className="mt-10 flex items-center gap-3 text-sm text-muted">
