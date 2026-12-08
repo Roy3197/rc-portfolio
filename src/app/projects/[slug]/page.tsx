@@ -95,6 +95,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
               <span className="mr-2 text-ink">{project.kanji}</span>
               {project.reading}
             </p>
+            {project.statusNote && (
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.15em] text-muted">{project.statusNote}</p>
+            )}
           </Reveal>
 
           <div className="mt-12 grid gap-12 lg:grid-cols-[1.25fr_0.75fr]">
@@ -120,7 +123,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/projects/[sl
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">Live site</dt>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.25em] text-muted">
+                    {project.status === "Client preview" ? "Preview site" : "Live site"}
+                  </dt>
                   <dd className="mt-1.5">
                     <a
                       href={project.url}

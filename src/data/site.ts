@@ -38,7 +38,8 @@ export type Project = {
   visual: "flow" | "venue" | "quiz" | "cover" | "salon" | "spell";
   screenshot?: string; // real capture in /public/projects (2160 × 1418)
   mobileShot?: string; // real phone capture (780 × 1688)
-  status: "Live" | "Prototype" | "Early access";
+  status: "Live" | "Prototype" | "Early access" | "Client preview";
+  statusNote?: string; // short line shown under the title on the case-study page
 };
 
 export const projects: Project[] = [
@@ -84,7 +85,8 @@ export const projects: Project[] = [
       "Event inquiries for meetups, launches and offsites",
     ],
     stack: ["Next.js", "React 19", "TypeScript", "Server Actions", "dnd-kit"],
-    status: "Prototype",
+    status: "Client preview",
+    statusNote: "Delivered for client review — awaiting launch on the venue's own domain.",
     accent: "#e09a3e",
     visual: "venue",
     screenshot: "/projects/nanahachi.jpg",
@@ -156,7 +158,8 @@ export const projects: Project[] = [
       "Brand story told in English and Japanese",
     ],
     stack: ["Next.js", "Supabase", "PostgreSQL", "Zod", "Email OTP", "Cloudflare Turnstile"],
-    status: "Live",
+    status: "Client preview",
+    statusNote: "Delivered for client review — awaiting launch on the salon's own domain.",
     accent: "#b8924f",
     visual: "salon",
     screenshot: "/projects/the-one-beauty.jpg",
