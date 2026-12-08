@@ -2,7 +2,7 @@
 
 A showcase of software I've designed, built and shipped end to end — from a realtime support platform to a Japanese learning game. Each project has its own case study covering how it's built and the hardest problems behind it.
 
-**Live:** [rcatamora.me](https://rcatamora.me)
+**Live:** [rcatamora.space](https://rcatamora.space)
 
 ![Rudy Catamora — Full-stack software developer](docs/preview.png)
 

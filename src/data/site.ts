@@ -14,7 +14,7 @@ export const profile = {
     { title: "Full stack", text: "React.js and Next.js up front; Java, PHP and Node.js behind it." },
     { title: "JLPT N5", text: "Studying Japanese — and building tools to help others learn it." },
   ],
-  siteUrl: "https://rcatamora.me", // used for link previews, sitemap and robots
+  siteUrl: "https://rcatamora.space", // used for link previews, sitemap and robots
   email: "hello@rcatamora.me",
   socials: [
     { label: "GitHub", href: "https://github.com/Roy3197" },
