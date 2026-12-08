@@ -15,7 +15,7 @@ export const profile = {
     { title: "JLPT N5", text: "Studying Japanese — and building tools to help others learn it." },
   ],
   siteUrl: "https://rcatamora.space", // used for link previews, sitemap and robots
-  email: "hello@rcatamora.me",
+  email: "hello@rcatamora.space",
   socials: [
     { label: "GitHub", href: "https://github.com/Roy3197" },
     { label: "LinkedIn", href: "https://www.linkedin.com/" },
