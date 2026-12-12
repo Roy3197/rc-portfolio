@@ -8,7 +8,7 @@ export const profile = {
   intro:
     "Seven years building full-stack software with React.js, Next.js, Java, PHP and Node.js — from realtime support platforms to booking systems, language-learning tools and print-ready design utilities.",
   about:
-    "I'm Rudy, a full-stack developer with seven years of shipping software end to end — the database schema, the APIs, and the interface people actually touch. I've worked across Java, PHP and JavaScript stacks, and I'm studying Japanese too: I passed the JLPT N5, which is how PracticeNihongo started. I work with Claude as an AI pair programmer; I own the architecture, the decisions and everything that ships.",
+    "I'm Rudy, a full-stack developer with seven years of shipping software end to end — the database schema, the APIs, and the interface people actually touch. I've worked across Java, PHP and JavaScript stacks, and I'm studying Japanese too: I passed the JLPT N5, which is how PracticeNihongo started.",
   facts: [
     { title: "7 years", text: "Building and shipping production web software, front to back." },
     { title: "Full stack", text: "React.js and Next.js up front; Java, PHP and Node.js behind it." },

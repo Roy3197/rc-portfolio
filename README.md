@@ -98,6 +98,5 @@ If the domain changes, update `siteUrl` in `src/data/site.ts` — link previews,
 ## Credits
 
 - Fonts: [Geist](https://vercel.com/font), [Instrument Serif](https://github.com/Instrument/instrument-serif) and [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho), all under the SIL Open Font License.
-- Built with [Claude](https://claude.ai) as an AI pair programmer.
 
 © Rudy Catamora. All rights reserved.
