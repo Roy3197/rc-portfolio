@@ -5,9 +5,15 @@ import Lanterns from "./Lanterns";
 import { ArrowUpRight } from "lucide-react";
 import { socialIcon } from "./icons";
 
-export default function Contact() {
+// fillScreen: used when a Shoji sits right above the footer. Those doors only
+// finish opening once their spacer scrolls fully past the top, so the footer
+// must be at least one screen tall or the page ends with the doors still ajar.
+export default function Contact({ fillScreen = false }: { fillScreen?: boolean }) {
   return (
-    <footer id="contact" className="relative overflow-hidden border-t border-line">
+    <footer
+      id="contact"
+      className={`relative overflow-hidden border-t border-line ${fillScreen ? "flex min-h-lvh flex-col justify-end" : ""}`}
+    >
       <span
         aria-hidden
         className="pointer-events-none absolute -bottom-[0.18em] right-[-0.05em] select-none font-jp text-[clamp(14rem,40vw,36rem)] font-bold leading-none text-shu opacity-[0.08]"
@@ -16,7 +22,7 @@ export default function Contact() {
       </span>
       <Lanterns />
       <FlyingCrane />
-      <div className="relative mx-auto max-w-7xl px-4 pb-10 pt-44 sm:px-8 sm:pt-56">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pb-10 pt-44 sm:px-8 sm:pt-56">
         <Reveal>
           <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted">
             <span className="inline-block h-px w-10 bg-shu" /> Contact

@@ -52,7 +52,7 @@ export default function Home() {
         <About />
         <Shoji kanji="縁" seal="縁" label="Let's connect" sub="Night falls · the lanterns rise" />
       </main>
-      <Contact />
+      <Contact fillScreen />
     </>
   );
 }
