@@ -15,6 +15,7 @@ export const profile = {
     { title: "JLPT N5", text: "Studying Japanese — and building tools to help others learn it." },
   ],
   siteUrl: "https://rcatamora.space", // used for link previews, sitemap and robots
+  updated: "2026-12-12", // bump when the site's content changes — sitemap lastModified
   email: "hello@rcatamora.space",
   socials: [
     { label: "GitHub", href: "https://github.com/Roy3197" },
@@ -40,6 +41,7 @@ export type Project = {
   mobileShot?: string; // real phone capture (780 × 1688)
   status: "Live" | "Prototype" | "Early access" | "Client preview";
   statusNote?: string; // short line shown under the title on the case-study page
+  updated?: string; // YYYY-MM-DD the case study last changed; falls back to profile.updated
 };
 
 export const projects: Project[] = [
